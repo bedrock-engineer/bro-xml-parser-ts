@@ -167,40 +167,40 @@ describe('Custom Schema Parsing', () => {
 
   describe('BHR-G custom schemas', () => {
     it('ID_ONLY preset extracts only id + regime, nothing else', () => {
-      const result = parser.parseSelection(fixtures.bhrG.dispatch(), presets.BHRG_ID_ONLY, 'BHR-G');
+      const result = parser.parseSelection(fixtures.bhrG.BHR000000398575(), presets.BHRG_ID_ONLY, 'BHR-G');
 
       expectExactKeys(result, presets.BHRG_ID_ONLY);
-      expect(result.broId).toBe('BHR000000123456');
-      expect(result.qualityRegime).toBe('IMBRO');
+      expect(result.broId).toBe('BHR000000398575');
+      expect(result.qualityRegime).toBe('IMBRO/A');
       expect(result.meta.dataType).toBe('BHR-G');
     });
 
     it('LOCATION_ONLY preset extracts only location fields with exact coordinates', () => {
       const result = parser.parseSelection(
-        fixtures.bhrG.dispatch(),
+        fixtures.bhrG.BHR000000398575(),
         presets.BHRG_LOCATION_ONLY,
         'BHR-G'
       );
 
       expectExactKeys(result, presets.BHRG_LOCATION_ONLY);
-      expect(result.broId).toBe('BHR000000123456');
+      expect(result.broId).toBe('BHR000000398575');
 
       const delivered = result.deliveredLocation as { x: number; y: number; epsg: string };
-      expect(delivered.x).toBe(155000.0);
-      expect(delivered.y).toBe(463000.0);
+      expect(delivered.x).toBe(177740.41);
+      expect(delivered.y).toBe(313688.12);
       expect(delivered.epsg).toBe('EPSG:28992');
 
       const standardized = result.standardizedLocation as { x: number; y: number; epsg: string };
-      expect(standardized.x).toBe(52.123456);
-      expect(standardized.y).toBe(5.234567);
+      expect(standardized.x).toBe(50.812623866);
+      expect(standardized.y).toBe(5.709832454);
       expect(standardized.epsg).toBe('EPSG:4258');
 
-      expect(result.deliveredVerticalPositionOffset).toEqual({ value: 5.5, uom: 'm' });
+      expect(result.deliveredVerticalPositionOffset).toEqual({ value: 48.72, uom: 'm' });
     });
 
     it('METADATA_ONLY preset extracts metadata but not layer data', () => {
       const result = parser.parseSelection(
-        fixtures.bhrG.dispatch(),
+        fixtures.bhrG.BHR000000398575(),
         presets.BHRG_METADATA_ONLY,
         'BHR-G'
       );
@@ -208,11 +208,11 @@ describe('Custom Schema Parsing', () => {
       expectExactKeys(result, presets.BHRG_METADATA_ONLY);
       expect((result as Record<string, unknown>).data).toBeUndefined();
 
-      expect(result.broId).toBe('BHR000000123456');
-      expect(result.qualityRegime).toBe('IMBRO');
-      expect(result.researchReportDate).toBe('2024-01-10');
-      expect(result.descriptionProcedure?.code).toBe('NEN5104');
-      expect(result.finalBoreDepth).toEqual({ value: 8.5, uom: 'm' });
+      expect(result.broId).toBe('BHR000000398575');
+      expect(result.qualityRegime).toBe('IMBRO/A');
+      expect(result.researchReportDate).toBe('2012-11-12');
+      expect(result.descriptionProcedure?.code).toBe('NEN5104plusOnbekend');
+      expect(result.finalBoreDepth).toEqual({ value: 1.5, uom: 'm' });
       expect(result.boreRockReached).toBe(false);
     });
   });

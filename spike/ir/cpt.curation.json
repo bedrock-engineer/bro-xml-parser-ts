@@ -1,0 +1,28 @@
+{
+  "$comment": "CPT curation as data. The observations are generated from the XSD (cptcommon restricts O&M); the patches name the GML time element in the open phenomenonTime slot and decode the two SWE DataArrays (the CSV blocks) with the record definitions BRO publishes for them. Measurement rows are sorted by penetration length: BRO stores them out of measurement order, and depth order equals elapsed-time order.",
+  "patches": {
+    "conePenetrometerSurvey.conePenetrationTest.phenomenonTime": {
+      "element": "gml:TimeInstant"
+    },
+    "conePenetrometerSurvey.conePenetrationTest.cptResult": {
+      "columns": {
+        "record": "https://schema.broservices.nl/xsd/cptcommon/1.1/cpttestresult_record.xml",
+        "name": "ConePenetrationTestResultRecord",
+        "flags": {
+          "flags": "../cptcommon:parameters/*",
+          "includeWhen": "ja"
+        },
+        "sortBy": "penetrationLength"
+      }
+    },
+    "conePenetrometerSurvey.dissipationTest.phenomenonTime": {
+      "element": "gml:TimeInstant"
+    },
+    "conePenetrometerSurvey.dissipationTest.disResult": {
+      "columns": {
+        "record": "https://schema.broservices.nl/xsd/cptcommon/1.1/dissipationtestresult_record.xml",
+        "name": "DissipationTestResultRecord"
+      }
+    }
+  }
+}

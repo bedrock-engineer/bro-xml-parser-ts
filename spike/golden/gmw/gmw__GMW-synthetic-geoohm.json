@@ -1,0 +1,231 @@
+{
+  "dataType": "GMW",
+  "meta": {
+    "schemaVersion": "1.1",
+    "schemaNamespace": "http://www.broservices.nl/xsd/dsgmw/1.1",
+    "dataType": "GMW",
+    "warnings": []
+  },
+  "broId": "GMW999999999999",
+  "deliveryAccountableParty": "12345678",
+  "objectIdAccountableParty": null,
+  "deliveryResponsibleParty": null,
+  "qualityRegime": "IMBRO",
+  "withPrehistory": false,
+  "deliveryContext": {
+    "code": "publiekeTaak",
+    "codeSpace": "urn:bro:gmw:DeliveryContext"
+  },
+  "constructionStandard": {
+    "code": "NEN5766",
+    "codeSpace": "urn:bro:gmw:ConstructionStandard"
+  },
+  "initialFunction": {
+    "code": "kwaliteit",
+    "codeSpace": "urn:bro:gmw:InitialFunction"
+  },
+  "removed": false,
+  "numberOfMonitoringTubes": 1,
+  "groundLevelStable": "ja",
+  "wellStability": null,
+  "nitgCode": null,
+  "wellCode": "SYN-GEOOHM-01",
+  "owner": "12345678",
+  "maintenanceResponsibleParty": null,
+  "wellHeadProtector": {
+    "code": "koker",
+    "codeSpace": "urn:bro:gmw:WellHeadProtector"
+  },
+  "deliveredLocation": {
+    "location": {
+      "x": 100000,
+      "y": 400000,
+      "epsg": "EPSG:28992"
+    },
+    "horizontalPositioningMethod": {
+      "code": "RTKGPS0tot2cm",
+      "codeSpace": "urn:bro:gmw:HorizontalPositioningMethod"
+    }
+  },
+  "deliveredVerticalPosition": {
+    "localVerticalReferencePoint": {
+      "code": "NAP",
+      "codeSpace": "urn:bro:gmw:LocalVerticalReferencePoint"
+    },
+    "offset": {
+      "value": 0,
+      "uom": "m"
+    },
+    "verticalDatum": {
+      "code": "NAP",
+      "codeSpace": "urn:bro:gmw:VerticalDatum"
+    },
+    "groundLevelPosition": {
+      "value": 1.5,
+      "uom": "m"
+    },
+    "groundLevelPositioningMethod": {
+      "code": "RTKGPS0tot4cm",
+      "codeSpace": "urn:bro:gmw:GroundLevelPositioningMethod"
+    }
+  },
+  "standardizedLocation": {
+    "location": {
+      "x": 51.9,
+      "y": 4.5,
+      "epsg": "EPSG:4258"
+    },
+    "coordinateTransformation": {
+      "code": "RDNAPTRANS2018",
+      "codeSpace": "urn:bro:CoordinateTransformation"
+    }
+  },
+  "registrationHistory": {
+    "objectRegistrationTime": "2022-01-01T12:00:00+01:00",
+    "registrationStatus": {
+      "code": "voltooid",
+      "codeSpace": "urn:bro:RegistrationStatus"
+    },
+    "latestAdditionTime": null,
+    "registrationCompletionTime": null,
+    "corrected": false,
+    "latestCorrectionTime": null,
+    "underReview": false,
+    "underReviewTime": null,
+    "deregistered": false,
+    "deregistrationTime": null,
+    "reregistered": false,
+    "reregistrationTime": null
+  },
+  "wellHistory": {
+    "wellConstructionDate": "2021-12-15",
+    "wellRemovalDate": null,
+    "intermediateEvent": []
+  },
+  "monitoringTube": [
+    {
+      "tubeNumber": 1,
+      "tubeType": {
+        "code": "standaardbuis",
+        "codeSpace": "urn:bro:gmw:TubeType"
+      },
+      "artesianWellCapPresent": "nee",
+      "sedimentSumpPresent": "nee",
+      "numberOfGeoOhmCables": 1,
+      "tubeTopDiameter": {
+        "value": 63,
+        "uom": "mm"
+      },
+      "variableDiameter": "nee",
+      "tubeStatus": {
+        "code": "gebruiksklaar",
+        "codeSpace": "urn:bro:gmw:TubeStatus"
+      },
+      "tubeTopPosition": {
+        "value": 1.48,
+        "uom": "m"
+      },
+      "tubeTopPositioningMethod": {
+        "code": "waterpassing0tot2cm",
+        "codeSpace": "urn:bro:gmw:TubeTopPositioningMethod"
+      },
+      "tubePartInserted": true,
+      "tubeInUse": "ja",
+      "materialUsed": {
+        "tubePackingMaterial": {
+          "code": "filtergrind",
+          "codeSpace": "urn:bro:gmw:TubePackingMaterial"
+        },
+        "tubeMaterial": {
+          "code": "pvc",
+          "codeSpace": "urn:bro:gmw:TubeMaterial"
+        },
+        "glue": {
+          "code": "geen",
+          "codeSpace": "urn:bro:gmw:Glue"
+        }
+      },
+      "screen": {
+        "screenLength": {
+          "value": 2,
+          "uom": "m"
+        },
+        "screenProtection": null,
+        "sockMaterial": {
+          "code": "geen",
+          "codeSpace": "urn:bro:gmw:SockMaterial"
+        },
+        "screenTopPosition": {
+          "value": -8,
+          "uom": "m"
+        },
+        "screenBottomPosition": {
+          "value": -10,
+          "uom": "m"
+        }
+      },
+      "plainTubePart": {
+        "plainTubePartLength": {
+          "value": 9.48,
+          "uom": "m"
+        }
+      },
+      "sedimentSump": null,
+      "insertedPart": {
+        "insertedPartLength": {
+          "value": 1.2,
+          "uom": "m"
+        },
+        "insertedPartDiameter": {
+          "value": 32,
+          "uom": "mm"
+        },
+        "insertedPartMaterial": {
+          "code": "rvs",
+          "codeSpace": "urn:bro:gmw:TubeMaterial"
+        }
+      },
+      "geoOhmCable": [
+        {
+          "cableNumber": 1,
+          "cableInUse": "ja",
+          "electrode": [
+            {
+              "electrodeNumber": 1,
+              "electrodePackingMaterial": {
+                "code": "filtergrind",
+                "codeSpace": "urn:bro:gmw:ElectrodePackingMaterial"
+              },
+              "electrodeStatus": {
+                "code": "gebruiksklaar",
+                "codeSpace": "urn:bro:gmw:ElectrodeStatus"
+              },
+              "electrodePosition": {
+                "value": -9,
+                "uom": "m"
+              }
+            },
+            {
+              "electrodeNumber": 2,
+              "electrodePackingMaterial": {
+                "code": "filtergrind",
+                "codeSpace": "urn:bro:gmw:ElectrodePackingMaterial"
+              },
+              "electrodeStatus": {
+                "code": "gebruiksklaar",
+                "codeSpace": "urn:bro:gmw:ElectrodeStatus"
+              },
+              "electrodePosition": {
+                "value": -9.5,
+                "uom": "m"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "isAbroad": null,
+  "geometricDataPubliclyAvailable": null,
+  "survey": []
+}

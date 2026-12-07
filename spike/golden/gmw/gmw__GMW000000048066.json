@@ -1,0 +1,186 @@
+{
+  "dataType": "GMW",
+  "meta": {
+    "schemaVersion": "1.1",
+    "schemaNamespace": "http://www.broservices.nl/xsd/dsgmw/1.1",
+    "dataType": "GMW",
+    "warnings": []
+  },
+  "broId": "GMW000000048066",
+  "deliveryAccountableParty": "20164965",
+  "objectIdAccountableParty": null,
+  "deliveryResponsibleParty": null,
+  "qualityRegime": "IMBRO",
+  "withPrehistory": false,
+  "deliveryContext": {
+    "code": "publiekeTaak",
+    "codeSpace": "urn:bro:gmw:DeliveryContext"
+  },
+  "constructionStandard": {
+    "code": "RWSgwmon",
+    "codeSpace": "urn:bro:gmw:ConstructionStandard"
+  },
+  "initialFunction": {
+    "code": "stand",
+    "codeSpace": "urn:bro:gmw:InitialFunction"
+  },
+  "removed": false,
+  "numberOfMonitoringTubes": 1,
+  "groundLevelStable": "ja",
+  "wellStability": null,
+  "nitgCode": null,
+  "wellCode": "GMW44D129400",
+  "owner": "27364178",
+  "maintenanceResponsibleParty": null,
+  "wellHeadProtector": {
+    "code": "geen",
+    "codeSpace": "urn:bro:gmw:WellHeadProtector"
+  },
+  "deliveredLocation": {
+    "location": {
+      "x": 119699.3,
+      "y": 403691.5,
+      "epsg": "EPSG:28992"
+    },
+    "horizontalPositioningMethod": {
+      "code": "GPS200tot1000cm",
+      "codeSpace": "urn:bro:gmw:HorizontalPositioningMethod"
+    }
+  },
+  "deliveredVerticalPosition": {
+    "localVerticalReferencePoint": {
+      "code": "NAP",
+      "codeSpace": "urn:bro:gmw:LocalVerticalReferencePoint"
+    },
+    "offset": {
+      "value": 0,
+      "uom": "m"
+    },
+    "verticalDatum": {
+      "code": "NAP",
+      "codeSpace": "urn:bro:gmw:VerticalDatum"
+    },
+    "groundLevelPosition": {
+      "value": 6.84,
+      "uom": "m"
+    },
+    "groundLevelPositioningMethod": {
+      "code": "RTKGPS10tot20cm",
+      "codeSpace": "urn:bro:gmw:GroundLevelPositioningMethod"
+    }
+  },
+  "standardizedLocation": {
+    "location": {
+      "x": 51.62098165,
+      "y": 4.87745414,
+      "epsg": "EPSG:4258"
+    },
+    "coordinateTransformation": {
+      "code": "RDNAPTRANS2008",
+      "codeSpace": "urn:bro:CoordinateTransformation"
+    }
+  },
+  "registrationHistory": {
+    "objectRegistrationTime": "2021-05-31T16:56:39+02:00",
+    "registrationStatus": {
+      "code": "geregistreerd",
+      "codeSpace": "urn:bro:RegistrationStatus"
+    },
+    "latestAdditionTime": null,
+    "registrationCompletionTime": null,
+    "corrected": false,
+    "latestCorrectionTime": null,
+    "underReview": false,
+    "underReviewTime": null,
+    "deregistered": false,
+    "deregistrationTime": null,
+    "reregistered": false,
+    "reregistrationTime": null
+  },
+  "wellHistory": {
+    "wellConstructionDate": "1900-01-01",
+    "wellRemovalDate": null,
+    "intermediateEvent": []
+  },
+  "monitoringTube": [
+    {
+      "tubeNumber": 1,
+      "tubeType": {
+        "code": "standaardbuis",
+        "codeSpace": "urn:bro:gmw:TubeType"
+      },
+      "artesianWellCapPresent": "nee",
+      "sedimentSumpPresent": "ja",
+      "numberOfGeoOhmCables": 0,
+      "tubeTopDiameter": {
+        "value": 32,
+        "uom": "mm"
+      },
+      "variableDiameter": "nee",
+      "tubeStatus": {
+        "code": "nietGebruiksklaar",
+        "codeSpace": "urn:bro:gmw:TubeStatus"
+      },
+      "tubeTopPosition": {
+        "value": 6.84,
+        "uom": "m"
+      },
+      "tubeTopPositioningMethod": {
+        "code": "waterpassing2tot4cm",
+        "codeSpace": "urn:bro:gmw:TubeTopPositioningMethod"
+      },
+      "tubePartInserted": false,
+      "tubeInUse": "onbekend",
+      "materialUsed": {
+        "tubePackingMaterial": {
+          "code": "bentonietFiltergrind",
+          "codeSpace": "urn:bro:gmw:TubePackingMaterial"
+        },
+        "tubeMaterial": {
+          "code": "peHighDensity",
+          "codeSpace": "urn:bro:gmw:TubeMaterial"
+        },
+        "glue": {
+          "code": "ongespecificeerd",
+          "codeSpace": "urn:bro:gmw:Glue"
+        }
+      },
+      "screen": {
+        "screenLength": {
+          "value": 1,
+          "uom": "m"
+        },
+        "screenProtection": null,
+        "sockMaterial": {
+          "code": "nylon",
+          "codeSpace": "urn:bro:gmw:SockMaterial"
+        },
+        "screenTopPosition": {
+          "value": 3.44,
+          "uom": "m"
+        },
+        "screenBottomPosition": {
+          "value": 2.44,
+          "uom": "m"
+        }
+      },
+      "plainTubePart": {
+        "plainTubePartLength": {
+          "value": 3.4,
+          "uom": "m"
+        }
+      },
+      "sedimentSump": {
+        "sedimentSumpLength": {
+          "value": 0.5,
+          "uom": "m"
+        }
+      },
+      "insertedPart": null,
+      "geoOhmCable": []
+    }
+  ],
+  "isAbroad": null,
+  "geometricDataPubliclyAvailable": null,
+  "survey": []
+}

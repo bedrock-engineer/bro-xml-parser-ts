@@ -28,7 +28,8 @@ export const fixtures = {
     dispatch: () => loadFixture('bhr-gt', 'BHR000000347577.xml'),
     BHR000000378222: () => loadFixture('bhr-gt', 'BHR000000378222.xml'),
     BHR000000380390: () => loadFixture('bhr-gt', 'BHR000000380390.xml'),
-    BHR000000377186: () => loadFixture('bhr-gt', 'BHR000000377186.xml'),
+    // The same document as the lab-analysis fixture (it has both BMB and BMA parts).
+    BHR000000377186: () => loadFixture('BHR-GT-BMA', 'BHR000000377186.xml'),
     // Zeeland IMBRO/A archive borehole: geotechnicalSoilName is nil, soil is
     // described only via the NEN 5104 fields.
     zeelandImbroA: () => loadFixture('bhr-gt', 'BHR000000351618.xml'),
@@ -50,8 +51,7 @@ export const fixtures = {
     bmbOnly4: () => loadFixture('BHR-GT-BMA', 'BHR000000431542.xml'),
   },
   bhrG: {
-    dispatch: () => loadFixture('bhr-g', 'test_geological_borehole.xml'),
-    dispatch2: () => loadFixture('bhr-g', 'BHR000000398575.xml'),
+    BHR000000398575: () => loadFixture('bhr-g', 'BHR000000398575.xml'),
     // IMBRO/A archive borehole delivered with the bare-major namespace
     // (dsbhrg/3 rather than /3.1) that several BRO REST services return.
     bareMajorNamespace: () => loadFixture('bhr-g', 'BHR000000403809.xml'),

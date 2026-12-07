@@ -1,0 +1,86 @@
+{
+  "dataType": "GLD",
+  "meta": {
+    "schemaVersion": "1.0",
+    "schemaNamespace": "http://www.broservices.nl/xsd/dsgld/1.0",
+    "dataType": "GLD",
+    "warnings": []
+  },
+  "broId": "GLD000000010000",
+  "deliveryAccountableParty": "51048329",
+  "objectIdAccountableParty": null,
+  "deliveryResponsibleParty": null,
+  "qualityRegime": "IMBRO/A",
+  "registrationHistory": {
+    "objectRegistrationTime": "2021-12-08T10:27:05+01:00",
+    "registrationStatus": {
+      "code": "aangevuld",
+      "codeSpace": "urn:bro:RegistrationStatus"
+    },
+    "latestAdditionTime": "2026-06-17T15:51:46+02:00",
+    "registrationCompletionTime": null,
+    "corrected": true,
+    "latestCorrectionTime": "2022-08-27T06:34:49+02:00",
+    "underReview": false,
+    "underReviewTime": null,
+    "deregistered": false,
+    "deregistrationTime": null,
+    "reregistered": false,
+    "reregistrationTime": null
+  },
+  "researchFirstDate": "2019-03-26",
+  "researchLastDate": "2026-05-12",
+  "groundwaterMonitoringNet": [
+    {
+      "broId": "GMN000000000553"
+    }
+  ],
+  "monitoringPoint": {
+    "broId": "GMW000000020142",
+    "tubeNumber": 1
+  },
+  "observation": [
+    {
+      "observationId": "observation_175618",
+      "observationType": "reguliereMeting",
+      "status": "voorlopig",
+      "beginPosition": "2021-10-11",
+      "endPosition": "2022-02-15",
+      "resultTime": "2022-02-15",
+      "airPressureCompensationType": "putlocatiemeting",
+      "evaluationProcedure": "oordeelDeskundige",
+      "points": [
+        {
+          "time": "2021-10-11T01:00:00+02:00",
+          "value": 26.781,
+          "unit": "m",
+          "qualifier": "goedgekeurd"
+        },
+        {
+          "time": "2021-10-11T02:00:00+02:00",
+          "value": 26.781,
+          "unit": "m",
+          "qualifier": "goedgekeurd"
+        },
+        {
+          "time": "2021-10-11T03:00:00+02:00",
+          "value": 26.782,
+          "unit": "m",
+          "qualifier": "goedgekeurd"
+        },
+        {
+          "time": "2021-10-11T04:00:00+02:00",
+          "value": 26.781,
+          "unit": "m",
+          "qualifier": "goedgekeurd"
+        },
+        {
+          "time": "2021-10-11T05:00:00+02:00",
+          "value": 26.781,
+          "unit": "m",
+          "qualifier": "goedgekeurd"
+        }
+      ]
+    }
+  ]
+}

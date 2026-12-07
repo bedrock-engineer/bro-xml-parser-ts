@@ -41,6 +41,9 @@ export const BRO_NAMESPACES: Namespaces = {
   // OGC WaterML 2.0 - GLD groundwater level time-series (docs use prefix "waterml";
   // XPath binds by URI, so "wml2" here resolves those elements regardless).
   wml2: "http://www.opengis.net/waterml/2.0",
+  // ISO 19139 metadata - GLD observation metadata (wml2:ObservationMetadata extends gmd:MD_Metadata).
+  gmd: "http://www.isotc211.org/2005/gmd",
+  gco: "http://www.isotc211.org/2005/gco",
   xlink: "http://www.w3.org/1999/xlink",
 };
 
@@ -68,6 +71,8 @@ export const KNOWN_BRO_PREFIXES: ReadonlyArray<string> = [
   "dsgld",
   "gldcommon",
   "wml2",
+  "gmd",
+  "gco",
   "xlink",
 ] as const;
 

@@ -1,0 +1,32 @@
+{
+  "$comment": "GLD curation as data. Everything comes from the XSD walk through BRO's own O&M, WaterML2, GML and SWE profiles; the patches only name the concrete element BRO puts in each slot the profiles leave open, and type the untyped NamedValue values. The observation's gml:id is read as its id: BRO stores it as the observation ID, which identifies the observation within the GLD (and in BRO's REST API).",
+  "patches": {
+    "observation": {
+      "id": true
+    },
+    "observation.metadata": {
+      "element": "wml2:ObservationMetadata"
+    },
+    "observation.metadata.parameter.value": {
+      "decode": "code"
+    },
+    "observation.phenomenonTime": {
+      "element": "gml:TimePeriod"
+    },
+    "observation.procedure": {
+      "element": "wml2:ObservationProcess"
+    },
+    "observation.procedure.parameter.value": {
+      "decode": "code"
+    },
+    "observation.parameter.value": {
+      "decode": "code"
+    },
+    "observation.result": {
+      "element": "wml2:MeasurementTimeseries"
+    },
+    "observation.result.point.metadata.qualifier": {
+      "element": "swe:Category"
+    }
+  }
+}

@@ -12,6 +12,9 @@
  * than re-deriving it each time.
  */
 
+import * as fs from "fs";
+import * as path from "path";
+import { fileURLToPath } from "url";
 import { DOMParser } from "@xmldom/xmldom";
 import { BRO_NAMESPACES } from "../../src/namespaces.js";
 
@@ -38,8 +41,16 @@ function prefixForUri(uri: string): string {
   return uri;
 }
 
+/** Non-BRO namespaces the walker may descend into (BRO's OGC profiles, opt-in). */
+const extraWalkable = new Set<string>();
+
+/** Let the walker descend into types of these (non-BRO) namespaces too. */
+export function walkNamespaces(uris: Array<string>): void {
+  for (const uri of uris) extraWalkable.add(uri);
+}
+
 function isBroNamespace(uri: string | null | undefined): boolean {
-  return !!uri && uri.includes("broservices.nl");
+  return !!uri && (uri.includes("broservices.nl") || extraWalkable.has(uri));
 }
 
 // ---------------------------------------------------------------------------
@@ -57,12 +68,33 @@ interface LoadedDoc {
 
 const fetchCache = new Map<string, string>();
 
-async function fetchText(url: string): Promise<string> {
+/**
+ * On-disk XSD cache (gitignored `.cache/`). BRO publishes each schema version at
+ * its own URL and never changes it, so a cached file stays valid; set
+ * `BRO_XSD_REFRESH=1` to fetch everything again.
+ */
+const DISK_CACHE = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../.cache/bro-xsd");
+
+function diskCachePath(url: string): string {
+  const { host, pathname } = new URL(url);
+  return path.join(DISK_CACHE, host, pathname);
+}
+
+/** Fetch a schema-host document (XSD or SWE record), through the on-disk cache. */
+export async function fetchText(url: string): Promise<string> {
   const cached = fetchCache.get(url);
   if (cached !== undefined) return cached;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Fetch failed ${res.status}: ${url}`);
-  const text = await res.text();
+  const file = diskCachePath(url);
+  let text: string;
+  if (!process.env["BRO_XSD_REFRESH"] && fs.existsSync(file)) {
+    text = fs.readFileSync(file, "utf-8");
+  } else {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Fetch failed ${res.status}: ${url}`);
+    text = await res.text();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text, "utf-8");
+  }
   fetchCache.set(url, text);
   return text;
 }
@@ -74,6 +106,8 @@ const loadedDocs = new Map<string, LoadedDoc>();
 const complexTypes = new Map<string, Element>();
 const simpleTypes = new Map<string, Element>();
 const globalElements = new Map<string, Element>();
+/** Named model groups (`<xs:group name>`), resolved where a `<xs:group ref>` appears. */
+const modelGroups = new Map<string, Element>();
 
 function typeKey(uri: string, local: string): string {
   return `${uri}::${local}`;
@@ -152,6 +186,10 @@ export async function loadSchema(url: string): Promise<void> {
   for (const el of directChildElements(schemaEl, "element")) {
     const name = el.getAttribute("name");
     if (name) globalElements.set(typeKey(targetNamespace, name), el);
+  }
+  for (const group of directChildElements(schemaEl, "group")) {
+    const name = group.getAttribute("name");
+    if (name) modelGroups.set(typeKey(targetNamespace, name), group);
   }
 
   // Follow imports/includes that live on the BRO schema host only.
@@ -233,7 +271,7 @@ export interface Leaf {
 }
 
 /** The `fixed` value of a `codeSpace` attribute on a complexType's simpleContent, if any. */
-function findFixedCodeSpace(container: Element): string | undefined {
+function findFixedAttribute(container: Element, name: string): string | undefined {
   const simpleContent = directChildElements(container, "simpleContent")[0];
   const scope = simpleContent
     ? (directChildElements(simpleContent, "extension")[0] ??
@@ -241,7 +279,7 @@ function findFixedCodeSpace(container: Element): string | undefined {
     : undefined;
   const attrParent = scope ?? container;
   for (const attr of directChildElements(attrParent, "attribute")) {
-    if (attr.getAttribute("name") === "codeSpace") {
+    if (attr.getAttribute("name") === name) {
       const fixed = attr.getAttribute("fixed");
       if (fixed) return fixed;
     }
@@ -255,18 +293,36 @@ function findFixedCodeSpace(container: Element): string | undefined {
  * itself the "this leaf is coded" signal.
  */
 function codeSpaceDomain(typeQ: QName | null, inlineType: Element | null): string | undefined {
+  return fixedAttribute(typeQ, inlineType, "codeSpace");
+}
+
+/** The `fixed` value of an attribute on a leaf's type (inline first, then named). */
+function fixedAttribute(
+  typeQ: QName | null,
+  inlineType: Element | null,
+  name: string,
+): string | undefined {
   if (inlineType && inlineType.localName === "complexType") {
-    const d = findFixedCodeSpace(inlineType);
+    const d = findFixedAttribute(inlineType, name);
     if (d) return d;
   }
   if (typeQ) {
     const ct = complexTypes.get(typeKey(typeQ.uri, typeQ.local));
-    if (ct) return findFixedCodeSpace(ct);
+    if (ct) return findFixedAttribute(ct, name);
   }
   return undefined;
 }
 
 const MAX_DEPTH = 40;
+
+/** The `enumeration` values of a named simple type (e.g. `brocom:VoidReasonEnumeration`). */
+export function enumerationValues(type: QName): Array<string> {
+  const st = simpleTypes.get(typeKey(type.uri, type.local));
+  const restriction = st ? directChildElements(st, "restriction")[0] : undefined;
+  return restriction
+    ? directChildElements(restriction, "enumeration").map((e) => e.getAttribute("value") ?? "")
+    : [];
+}
 
 /** Resolve an xsd:simpleType (or builtin ref) down to a builtin base local name. */
 function resolveSimpleBase(uri: string, local: string, seen: Set<string>): string {
@@ -334,6 +390,11 @@ function leafBaseType(typeQ: QName | null, inlineType: Element | null): string {
       const ext =
         directChildElements(simpleContent, "extension")[0] ??
         directChildElements(simpleContent, "restriction")[0];
+      // A number with its unit in a `uom` attribute is a measure (e.g. WaterML's
+      // own MeasureType, which is not gml:MeasureType).
+      if (ext && directChildElements(ext, "attribute").some((a) => a.getAttribute("name") === "uom")) {
+        return "MeasureType";
+      }
       const base = ext?.getAttribute("base");
       if (base) {
         const q = resolveQName(base, docUrlOf(ct));
@@ -392,6 +453,24 @@ function unwrapProperty(typeQ: QName): Unwrapped | null {
 }
 
 /**
+ * The same property idiom with an anonymous type: an inline complexType whose only
+ * particle is a reference to a global object element (WaterML's `point` →
+ * `MeasurementTVP`). Returns null unless that element has a complex type.
+ */
+function unwrapInlineProperty(inline: Element): Unwrapped | null {
+  const parts = collectParticleElements(inline);
+  const ref = parts.length === 1 ? parts[0]!.getAttribute("ref") : null;
+  const q = ref ? resolveQName(ref, docUrlOf(inline)) : null;
+  const g = q ? globalElements.get(typeKey(q.uri, q.local)) : undefined;
+  if (!q || !g) return null;
+  const t = g.getAttribute("type");
+  const typeQ = t ? resolveQName(t, docUrlOf(g)) : null;
+  const ownInline = directChildElements(g, "complexType")[0] ?? null;
+  const isComplex = ownInline !== null || (typeQ !== null && complexTypes.has(typeKey(typeQ.uri, typeQ.local)));
+  return isComplex ? { typeQ, inline: ownInline, element: q } : null;
+}
+
+/**
  * True if the element's type is a complexType (named or inline) that extends
  * brocom:PartialDateType - i.e. it IS a partial date with extra attributes.
  */
@@ -439,9 +518,16 @@ function collectParticleElements(container: Element): Element[] {
         case "sequence":
         case "choice":
         case "all":
-        case "group":
           walk(el);
           break;
+        case "group": {
+          // `<group ref>` names a model group defined elsewhere; walk its content.
+          const ref = el.getAttribute("ref");
+          const q = ref ? resolveQName(ref, docUrlOf(el)) : null;
+          const named = q ? modelGroups.get(typeKey(q.uri, q.local)) : undefined;
+          walk(named ?? el);
+          break;
+        }
         default:
           // complexType, simpleType, annotation, attribute, etc. -> don't descend
           break;
@@ -499,6 +585,8 @@ export interface TreeNode {
   path: string;
   /** min..max occurrence. */
   cardinality: string;
+  /** `nillable="true"`: the element may be sent empty with `xsi:nil`. */
+  nillable?: boolean;
   /** `true` when maxOccurs > 1 — the field is an array. */
   array: boolean;
   kind: "object" | "leaf";
@@ -506,6 +594,10 @@ export interface TreeNode {
   baseType?: string;
   /** leaf: the `fixed` codeSpace domain, if coded. */
   domain?: string;
+  /** leaf: the `fixed` unit of measure (`uom`), if the XSD fixes it. */
+  unit?: string;
+  /** leaf: a BRO partial date, which may instead give a `brocom:voidReason`. */
+  voidable?: boolean;
   /**
    * object/array: the GML property/object wrapper element (e.g. `bhrgcom:Boring`)
    * that sits between this element and its fields in the instance. When set, the
@@ -522,6 +614,8 @@ interface ResolvedElement {
   qualified: string;
   elemNs: string;
   cardinality: string;
+  /** `nillable="true"`: present but possibly empty (`xsi:nil`). */
+  nillable: boolean;
   array: boolean;
   typeQ: QName | null;
   effInline: Element | null;
@@ -535,6 +629,7 @@ function resolveElement(el: Element): ResolvedElement | null {
   let typeAttr: string | null = el.getAttribute("type");
   let elemNs = "";
   let ownerUrl = docUrlOf(el);
+  let nillable = el.getAttribute("nillable") === "true";
   let inlineType: Element | null =
     directChildElements(el, "complexType")[0] ?? directChildElements(el, "simpleType")[0] ?? null;
 
@@ -545,6 +640,7 @@ function resolveElement(el: Element): ResolvedElement | null {
       if (globalEl) {
         name = globalEl.getAttribute("name");
         typeAttr = globalEl.getAttribute("type");
+        nillable = globalEl.getAttribute("nillable") === "true";
         elemNs = q.uri;
         ownerUrl = docUrlOf(globalEl);
         inlineType =
@@ -581,11 +677,23 @@ function resolveElement(el: Element): ResolvedElement | null {
     }
   }
 
+  if (!typeQ && !wrapper && effInline?.localName === "complexType") {
+    const unwrapped = unwrapInlineProperty(effInline);
+    if (unwrapped) {
+      typeQ = unwrapped.typeQ;
+      effInline = unwrapped.inline;
+      if (unwrapped.element) {
+        wrapper = `${prefixForUri(unwrapped.element.uri)}:${unwrapped.element.local}`;
+      }
+    }
+  }
+
   return {
     name,
     qualified: `${prefixForUri(elemNs)}:${name}`,
     elemNs,
     cardinality,
+    nillable,
     array,
     typeQ,
     effInline,
@@ -610,12 +718,14 @@ function elementParticleTree(
     local: r.name,
     path,
     cardinality: r.cardinality,
+    ...(r.nillable ? { nillable: true } : {}),
     array: r.array,
   };
 
   // BRO partial-date fields collapse to a single date leaf (as in the flattener).
   if ((r.typeQ && /PartialDate/i.test(r.typeQ.local)) || isPartialDateExtension(r.typeQ, r.effInline)) {
-    return { ...base, kind: "leaf", baseType: "date" };
+    // A BRO partial date is a choice of date, yearMonth, year or `voidReason`.
+    return { ...base, kind: "leaf", baseType: "date", voidable: true };
   }
 
   const typeIsBroComplex =
@@ -663,7 +773,8 @@ function elementParticleTree(
 
   const baseType = leafBaseType(r.typeQ, r.effInline);
   const domain = codeSpaceDomain(r.typeQ, r.effInline);
-  return { ...base, kind: "leaf", baseType, ...(domain ? { domain } : {}) };
+  const unit = fixedAttribute(r.typeQ, r.effInline, "uom");
+  return { ...base, kind: "leaf", baseType, ...(domain ? { domain } : {}), ...(unit ? { unit } : {}) };
 }
 
 function buildTreeFromComplexType(
@@ -676,10 +787,12 @@ function buildTreeFromComplexType(
   if (depth > MAX_DEPTH) return out;
 
   for (const cc of directChildElements(ct, "complexContent")) {
-    const ext =
-      directChildElements(cc, "extension")[0] ?? directChildElements(cc, "restriction")[0];
+    const extension = directChildElements(cc, "extension")[0];
+    const ext = extension ?? directChildElements(cc, "restriction")[0];
     if (!ext) continue;
-    const baseAttr = ext.getAttribute("base");
+    // An extension appends to its base's content; a restriction restates the whole
+    // content model, so only its own particles count.
+    const baseAttr = extension?.getAttribute("base");
     if (baseAttr) {
       const q = resolveQName(baseAttr, docUrlOf(ct));
       if (q && isBroNamespace(q.uri)) {
@@ -704,6 +817,12 @@ function buildTreeFromComplexType(
   }
 
   return out;
+}
+
+/** The tree of one global element (already loaded), e.g. `wml2:MeasurementTimeseries`. */
+export function buildElementTree(element: QName): TreeNode | null {
+  const el = globalElements.get(typeKey(element.uri, element.local));
+  return el ? elementParticleTree(el, "", new Set(), 0) : null;
 }
 
 /** Build the nested type tree for a registration-object type (already loaded). */

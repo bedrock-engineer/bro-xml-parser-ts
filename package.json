@@ -110,6 +110,7 @@
     "@vitest/coverage-v8": "^4.1.10",
     "@vitest/ui": "^4.1.10",
     "@xmldom/xmldom": "^0.9.10",
+    "ajv": "^8.20.0",
     "eslint": "^10.6.0",
     "fontoxpath": "^3.34.0",
     "knip": "^6.25.0",

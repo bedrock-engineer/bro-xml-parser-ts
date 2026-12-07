@@ -12,16 +12,16 @@ import {
   object,
   array,
   custom,
-  scalar,
   text,
   code,
   date,
   measure,
   boolean,
+  integer,
 } from "../core/producer.js";
 import { columns, col } from "../core/columns.js";
 import type { RowOf } from "../core/columns.js";
-import { parseFloat, parseInt } from "../decoders/type-decoders.js";
+import { parseFloat } from "../decoders/type-decoders.js";
 
 const REQUIRED = { presence: "required" } as const;
 
@@ -33,11 +33,6 @@ function optional<T>(producer: Producer<T, Presence>, at: string): Producer<T, "
 /** A repeatable coded list: a {@link Coded} per match, always present (may be empty). */
 function codeList(each: string) {
   return array({ each, item: code() });
-}
-
-/** Integer step/count, defaulting to 0 when absent. */
-function intOr0(at: string): Producer<number> {
-  return scalar<number>({ at, decode: (raw) => parseInt(raw) ?? 0 });
 }
 
 // === CSV column specs (as const so column names + cell types drive RowOf) ===
@@ -288,7 +283,7 @@ const CONSISTENCY_LIMITS = object({
       item: object({
         fields: {
           waterContent: { ...measure("./bhrgtcom:waterContent"), ...REQUIRED },
-          numberOfFalls: intOr0("./bhrgtcom:numberOfFalls"),
+          numberOfFalls: integer("./bhrgtcom:numberOfFalls"),
           penetrationDepth: measure("./bhrgtcom:penetrationDepth"),
         },
       }),
@@ -311,7 +306,7 @@ const SATURATION_AT_COMPRESSION = object({
 
 const SETTLEMENT_STEP = object({
   fields: {
-    stepNumber: intOr0("./bhrgtcom:stepNumber"),
+    stepNumber: integer("./bhrgtcom:stepNumber"),
     wetPerformed: boolean("./bhrgtcom:wetPerformed"),
     swellObserved: boolean("./bhrgtcom:swellObserved"),
     strainPoint24hours: measure("./bhrgtcom:strainPoint24hours"),
@@ -497,7 +492,7 @@ const SHEAR_LOADING_DET = object({
 
 const HORIZONTAL_CONSOLIDATION_STEP = object({
   fields: {
-    stepNumber: intOr0("./bhrgtcom:stepNumber"),
+    stepNumber: integer("./bhrgtcom:stepNumber"),
     verticalStress: measure("./bhrgtcom:verticalStress"),
     heightChangeDuringConsolidation: columns(
       "./bhrgtcom:heightChangeDuringConsolidation/bhrgtcom:values",

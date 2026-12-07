@@ -42,3 +42,5 @@ test/browser/__screenshots__/
 /private
 
 /docs
+/spike/out/*
+/spike/refcodes/*

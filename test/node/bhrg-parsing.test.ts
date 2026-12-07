@@ -11,17 +11,8 @@ describe('BHRG Parsing (Node)', () => {
     parser = new BROParser(new NodeXMLAdapter());
   });
 
-  it('should parse BHRG dispatch format file', () => {
-    const xml = fixtures.bhrG.dispatch();
-    const bhrg = parser.parseBHRG(xml);
-
-    assertValidBHRG(bhrg);
-    expect(bhrg.broId).toBe('BHR000000123456');
-    expect(bhrg.qualityRegime).toBe('IMBRO');
-  });
-
-  it('should parse second BHRG file (BHR000000398575)', () => {
-    const xml = fixtures.bhrG.dispatch2();
+  it('should parse a BHRG dispatch file (BHR000000398575)', () => {
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     assertValidBHRG(bhrg);
@@ -30,7 +21,7 @@ describe('BHRG Parsing (Node)', () => {
   });
 
   it('should include meta with schema version info', () => {
-    const xml = fixtures.bhrG.dispatch();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     expect(bhrg.meta).toBeDefined();
@@ -75,90 +66,81 @@ describe('BHRG Parsing (Node)', () => {
   });
 
   it('should extract layer data', () => {
-    const xml = fixtures.bhrG.dispatch();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     const layers = bhrg.boreholeSampleDescription?.descriptiveBoreholeLog?.[0]?.layer ?? [];
-    expect(layers.length).toBe(4);
+    expect(layers.length).toBe(2);
 
     const firstLayer = layers[0];
     expect(firstLayer.upperBoundary).toEqual({ value: 0, uom: 'm' });
-    expect(firstLayer.lowerBoundary).toEqual({ value: 0.5, uom: 'm' });
-    expect(firstLayer.soil?.soilNameNEN5104?.code).toBe('klei');
+    expect(firstLayer.lowerBoundary).toEqual({ value: 0.4, uom: 'm' });
+    expect(firstLayer.soil?.soilNameNEN5104?.code).toBe('zwakZandigeLeem');
     expect(firstLayer.soil?.colour?.code).toBe('bruin');
   });
 
   it('should extract optional layer properties', () => {
-    const xml = fixtures.bhrG.dispatch();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     const layers = bhrg.boreholeSampleDescription?.descriptiveBoreholeLog?.[0]?.layer ?? [];
 
-    // First layer has anthropogenic and rooted (tri-state → raw string)
+    // anthropogenic and rooted are tri-state (ja/nee/onbekend), kept as text
     const firstLayer = layers[0];
-    expect(firstLayer.anthropogenic).toBe('ja');
-    expect(firstLayer.rooted).toBe('ja');
-    expect(firstLayer.soil?.organicMatterContentClassNEN5104?.code).toBe('matigHumeusH2');
+    expect(firstLayer.anthropogenic).toBe('onbekend');
+    expect(firstLayer.rooted).toBe('onbekend');
+    expect(firstLayer.soil?.organicMatterContentClassNEN5104?.code).toBe('zwakHumeus');
+    expect(firstLayer.soil?.gravelContentClass?.code).toBe('zwakGrindig');
+    expect(firstLayer.soil?.carbonateContentClass?.code).toBe('onbekend');
 
-    // Second layer describes sand. The XSD nests sandMedianClass under
-    // soil.sandFraction; this (IMBRO/A archive) fixture places it directly under
-    // <soil>, so the schema-faithful path does not surface it.
     const secondLayer = layers[1];
-    expect(secondLayer.soil?.soilNameNEN5104?.code).toBe('zand');
-    expect(secondLayer.soil?.sandFraction?.sandMedianClass?.code).toBeUndefined();
-    expect(secondLayer.soil?.colour?.code).toBe('geelbruin');
-
-    // Third layer has gravel and carbonate content
-    const thirdLayer = layers[2];
-    expect(thirdLayer.soil?.soilNameNEN5104?.code).toBe('zandMetGrind');
-    expect(thirdLayer.soil?.gravelContentClass?.code).toBe('zwakGrindigG1');
-    expect(thirdLayer.soil?.carbonateContentClass?.code).toBe('kalkhoudendCa1');
+    expect(secondLayer.soil?.soilNameNEN5104?.code).toBe('leemNietGespecificeerd');
   });
 
   it('should extract BHRG metadata', () => {
-    const xml = fixtures.bhrG.dispatch();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
-    expect(bhrg.boreholeSampleDescription?.descriptionProcedure?.code).toBe('NEN5104');
-    expect(bhrg.boring?.finalDepthBoring).toEqual({ value: 8.5, uom: 'm' });
-    expect(bhrg.boring?.finalDepthSampling).toEqual({ value: 8.5, uom: 'm' });
+    expect(bhrg.boreholeSampleDescription?.descriptionProcedure?.code).toBe('NEN5104plusOnbekend');
+    expect(bhrg.boring?.finalDepthBoring).toEqual({ value: 1.5, uom: 'm' });
+    expect(bhrg.boring?.finalDepthSampling).toBeNull();
     expect(bhrg.boring?.rockReached).toBe(false);
-    expect(bhrg.boring?.boreholeCompleted).toBe('ja');
+    expect(bhrg.boring?.boreholeCompleted).toBe('onbekend');
   });
 
   it('should extract location data', () => {
-    const xml = fixtures.bhrG.dispatch();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     assertValidLocation(bhrg.deliveredLocation?.location ?? null);
-    expect(bhrg.deliveredLocation?.location?.x).toBe(155000.0);
-    expect(bhrg.deliveredLocation?.location?.y).toBe(463000.0);
+    expect(bhrg.deliveredLocation?.location?.x).toBe(177740.41);
+    expect(bhrg.deliveredLocation?.location?.y).toBe(313688.12);
     expect(bhrg.deliveredLocation?.location?.epsg).toBe('EPSG:28992');
 
     assertValidLocation(bhrg.standardizedLocation?.location ?? null);
-    expect(bhrg.standardizedLocation?.location?.x).toBe(52.123456);
-    expect(bhrg.standardizedLocation?.location?.y).toBe(5.234567);
+    expect(bhrg.standardizedLocation?.location?.x).toBe(50.812623866);
+    expect(bhrg.standardizedLocation?.location?.y).toBe(5.709832454);
     expect(bhrg.standardizedLocation?.location?.epsg).toBe('EPSG:4258');
   });
 
   it('should extract vertical position data', () => {
-    const xml = fixtures.bhrG.dispatch();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
-    expect(bhrg.deliveredVerticalPosition?.offset).toEqual({ value: 5.5, uom: 'm' });
+    expect(bhrg.deliveredVerticalPosition?.offset).toEqual({ value: 48.72, uom: 'm' });
     expect(bhrg.deliveredVerticalPosition?.verticalDatum?.code).toBe('NAP');
     expect(bhrg.deliveredVerticalPosition?.localVerticalReferencePoint?.code).toBe('maaiveld');
   });
 
   it('should extract research report date', () => {
-    const xml = fixtures.bhrG.dispatch();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
-    expect(bhrg.researchReportDate).toBe('2024-01-10');
+    expect(bhrg.researchReportDate).toBe('2012-11-12');
   });
 
   it('should extract boundary determination methods', () => {
-    const xml = fixtures.bhrG.dispatch2();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     const layers = bhrg.boreholeSampleDescription?.descriptiveBoreholeLog?.[0]?.layer ?? [];
@@ -176,7 +158,7 @@ describe('BHRG Parsing (Node)', () => {
   // === Interval Arrays Tests ===
 
   it('should extract bored intervals', () => {
-    const xml = fixtures.bhrG.dispatch2();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     expect(bhrg.boring?.boredInterval).toBeDefined();
@@ -189,7 +171,7 @@ describe('BHRG Parsing (Node)', () => {
   });
 
   it('should extract sampled intervals', () => {
-    const xml = fixtures.bhrG.dispatch2();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     expect(bhrg.boring?.sampledInterval).toBeDefined();
@@ -201,7 +183,7 @@ describe('BHRG Parsing (Node)', () => {
   });
 
   it('should extract registration history', () => {
-    const xml = fixtures.bhrG.dispatch2();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     expect(bhrg.registrationHistory).toBeDefined();
@@ -211,7 +193,7 @@ describe('BHRG Parsing (Node)', () => {
   });
 
   it('should extract report history', () => {
-    const xml = fixtures.bhrG.dispatch2();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     expect(bhrg.reportHistory).toBeDefined();
@@ -221,7 +203,7 @@ describe('BHRG Parsing (Node)', () => {
   });
 
   it('should extract top-level metadata fields', () => {
-    const xml = fixtures.bhrG.dispatch2();
+    const xml = fixtures.bhrG.BHR000000398575();
     const bhrg = parser.parseBHRG(xml);
 
     expect(bhrg.deliveryContext).toBeTruthy();

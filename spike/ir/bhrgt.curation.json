@@ -1,0 +1,80 @@
+{
+  "$comment": "BHR-GT curation as data. Everything is generated from the XSD; the patches decode the six CSV blocks of the lab analysis with the record definitions BRO publishes for them and drop the key of a lab determination (and of the whole analysis) that was not performed.",
+  "patches": {
+    "boreholeSampleAnalysis": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.waterContentDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.organicMatterContentDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.carbonateContentDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.volumetricMassDensityDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.volumetricMassDensitySolidsDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.particleSizeDistributionDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.consistencyLimitsDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.settlementCharacteristicsDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.saturatedPermeabilityDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.maximumUndrainedShearStrengthDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.shearStressChangeDuringLoadingDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.shearStressChangeDuringHorizontalDeformationDetermination": {
+      "presence": "omit"
+    },
+    "boreholeSampleAnalysis.investigatedInterval.settlementCharacteristicsDetermination.determinationStep.heightChangeDuringSettlement": {
+      "columns": {
+        "record": "https://schema.broservices.nl/xsd/bhrgtcommon/2.1/HeightAtSpecificState.xml",
+        "name": "HeightAtSpecificState"
+      }
+    },
+    "boreholeSampleAnalysis.investigatedInterval.settlementCharacteristicsDetermination.determinationStep.stressChangeDuringSettlement": {
+      "columns": {
+        "record": "https://schema.broservices.nl/xsd/bhrgtcommon/2.1/StressAtSpecificSettlement.xml",
+        "name": "StressAtSpecificSettlement"
+      }
+    },
+    "boreholeSampleAnalysis.investigatedInterval.shearStressChangeDuringLoadingDetermination.consolidationStageAtLoading.volumeChangeDuringConsolidation": {
+      "columns": {
+        "record": "https://schema.broservices.nl/xsd/bhrgtcommon/2.1/VolumeAtSpecificConsolidation.xml",
+        "name": "VolumeAtSpecificConsolidation"
+      }
+    },
+    "boreholeSampleAnalysis.investigatedInterval.shearStressChangeDuringLoadingDetermination.loadStage.shearStressChangeDuringLoading": {
+      "columns": {
+        "record": "https://schema.broservices.nl/xsd/bhrgtcommon/2.1/ShearStressAtSpecificLoad.xml",
+        "name": "ShearStressAtSpecificLoad"
+      }
+    },
+    "boreholeSampleAnalysis.investigatedInterval.shearStressChangeDuringHorizontalDeformationDetermination.consolidationStageAtHorizontalDeformation.consolidationStep.heightChangeDuringConsolidation": {
+      "columns": {
+        "record": "https://schema.broservices.nl/xsd/bhrgtcommon/2.1/HeightAfterSpecificConsolidationTime.xml",
+        "name": "HeightAfterSpecificConsolidationTime"
+      }
+    },
+    "boreholeSampleAnalysis.investigatedInterval.shearStressChangeDuringHorizontalDeformationDetermination.shearStage.shearStressChangeDuringHorizontalDeformation": {
+      "columns": {
+        "record": "https://schema.broservices.nl/xsd/bhrgtcommon/2.1/ShearStressAtSpecificDeformation.xml",
+        "name": "ShearStressAtSpecificDeformation"
+      }
+    }
+  }
+}

@@ -1,0 +1,1067 @@
+{
+  "dataType": "BHR-GT",
+  "meta": {
+    "schemaVersion": "2.1",
+    "schemaNamespace": "http://www.broservices.nl/xsd/dsbhr-gt/2.1",
+    "dataType": "BHR-GT",
+    "warnings": []
+  },
+  "broId": "BHR000000336089",
+  "deliveryAccountableParty": "32164140",
+  "objectIdAccountableParty": null,
+  "deliveryResponsibleParty": null,
+  "qualityRegime": "IMBRO",
+  "deliveryContext": {
+    "code": "publiekeTaak",
+    "codeSpace": "urn:bro:bhrgt:DeliveryContext"
+  },
+  "surveyPurpose": {
+    "code": "infrastructuurLand",
+    "codeSpace": "urn:bro:bhrgt:SurveyPurpose"
+  },
+  "discipline": {
+    "code": "geotechniek",
+    "codeSpace": "urn:bro:bhrgt:Discipline"
+  },
+  "surveyProcedure": {
+    "code": "EN1997d2v2007",
+    "codeSpace": "urn:bro:bhrgt:SurveyProcedure"
+  },
+  "researchReportDate": "2020-03-20",
+  "researchOperator": null,
+  "siteCharacteristicDetermined": false,
+  "registrationHistory": {
+    "objectRegistrationTime": "2020-06-04T20:44:54+02:00",
+    "registrationStatus": {
+      "code": "voltooid",
+      "codeSpace": "urn:bro:RegistrationStatus"
+    },
+    "latestAdditionTime": null,
+    "registrationCompletionTime": "2020-06-04T20:44:54+02:00",
+    "corrected": false,
+    "latestCorrectionTime": null,
+    "underReview": false,
+    "underReviewTime": null,
+    "deregistered": false,
+    "deregistrationTime": null,
+    "reregistered": false,
+    "reregistrationTime": null
+  },
+  "reportHistory": {
+    "reportStartDate": "2020-03-20",
+    "reportEndDate": "2020-03-20",
+    "intermediateEvent": [
+      {
+        "eventName": {
+          "code": "volledigGerapporteerd",
+          "codeSpace": "urn:bro:bhrgt:EventName"
+        },
+        "eventDate": "2020-03-20"
+      }
+    ]
+  },
+  "deliveredLocation": {
+    "location": {
+      "x": 170051.233,
+      "y": 486611.841,
+      "epsg": "EPSG:28992"
+    },
+    "horizontalPositioningDate": "2020-03-20",
+    "horizontalPositioningMethod": {
+      "code": "RTKGPS5tot10cm",
+      "codeSpace": "urn:bro:bhrgt:HorizontalPositioningMethod"
+    },
+    "horizontalPositioningOperator": null
+  },
+  "deliveredVerticalPosition": {
+    "localVerticalReferencePoint": {
+      "code": "maaiveld",
+      "codeSpace": "urn:bro:bhrgt:LocalVerticalReferencePoint"
+    },
+    "offset": {
+      "value": -1.62,
+      "uom": "m"
+    },
+    "waterDepth": null,
+    "verticalDatum": {
+      "code": "NAP",
+      "codeSpace": "urn:bro:bhrgt:VerticalDatum"
+    },
+    "verticalPositioningDate": "2020-03-20",
+    "verticalPositioningMethod": {
+      "code": "RTKGPS4tot10cm",
+      "codeSpace": "urn:bro:bhrgt:VerticalPositioningMethod"
+    },
+    "verticalPositioningOperator": null
+  },
+  "standardizedLocation": {
+    "location": {
+      "x": 52.36718376,
+      "y": 5.60819365,
+      "epsg": "EPSG:4258"
+    },
+    "coordinateTransformation": {
+      "code": "RDNAPTRANS2008MV0",
+      "codeSpace": "urn:bro:CoordinateTransformation"
+    }
+  },
+  "boring": {
+    "boringStartDate": "2020-02-20",
+    "boringEndDate": "2020-02-20",
+    "boringOperator": null,
+    "preparation": {
+      "code": "geen",
+      "codeSpace": "urn:bro:bhrgt:Preparation"
+    },
+    "finalDepthPreparation": null,
+    "trajectoryExcavated": false,
+    "finalDepthExcavation": null,
+    "rockReached": false,
+    "boringProcedure": [
+      {
+        "code": "SIKB2001vanafV6.0",
+        "codeSpace": "urn:bro:bhrgt:BoringProcedure"
+      }
+    ],
+    "finalDepthBoring": {
+      "value": 1.3,
+      "uom": "m"
+    },
+    "stopCriterion": {
+      "code": "einddoel",
+      "codeSpace": "urn:bro:bhrgt:StopCriterion"
+    },
+    "temporaryCasingUsed": false,
+    "finalDepthTemporaryCasing": null,
+    "flushingMediumUsed": null,
+    "flushingAdditive": null,
+    "groundwaterLevel": {
+      "value": 0.8,
+      "uom": "m"
+    },
+    "samplingProcedure": {
+      "code": "ISO22475d1v2006",
+      "codeSpace": "urn:bro:bhrgt:SamplingProcedure"
+    },
+    "finalDepthSampling": {
+      "value": 1.3,
+      "uom": "m"
+    },
+    "subsurfaceContaminated": false,
+    "boreholeCompleted": "ja",
+    "excavatedLayer": [],
+    "boredInterval": [
+      {
+        "beginDepth": {
+          "value": 0,
+          "uom": "m"
+        },
+        "endDepth": {
+          "value": 1.3,
+          "uom": "m"
+        },
+        "boringTechnique": {
+          "code": "handDraaien",
+          "codeSpace": "urn:bro:bhrgt:BoringTechnique"
+        },
+        "boredDiameter": {
+          "value": 150,
+          "uom": "mm"
+        }
+      },
+      {
+        "beginDepth": {
+          "value": 1,
+          "uom": "m"
+        },
+        "endDepth": {
+          "value": 1.19,
+          "uom": "m"
+        },
+        "boringTechnique": {
+          "code": "mechanischHameren",
+          "codeSpace": "urn:bro:bhrgt:BoringTechnique"
+        },
+        "boredDiameter": {
+          "value": 67,
+          "uom": "mm"
+        }
+      }
+    ],
+    "boringVelocity": [],
+    "sampledInterval": [
+      {
+        "beginDepth": {
+          "value": 1,
+          "uom": "m"
+        },
+        "endDepth": {
+          "value": 1.19,
+          "uom": "m"
+        },
+        "preTreatment": {
+          "code": "geen",
+          "codeSpace": "urn:bro:bhrgt:PreTreatment"
+        },
+        "samplingMethod": {
+          "code": "opDiepteUitsteken",
+          "codeSpace": "urn:bro:bhrgt:SamplingMethod"
+        },
+        "samplingQuality": {
+          "code": "klasseB",
+          "codeSpace": "urn:bro:bhrgt:SamplingQuality"
+        },
+        "orientatedSampled": false,
+        "sampler": {
+          "samplerType": {
+            "code": "steekbus",
+            "codeSpace": "urn:bro:bhrgt:SamplerType"
+          },
+          "sampleContainerDiameter": {
+            "value": 67,
+            "uom": "mm"
+          },
+          "sampleContainerLength": {
+            "value": 0.44,
+            "uom": "m"
+          },
+          "cuttingShoeInsideDiameter": {
+            "value": 67,
+            "uom": "mm"
+          },
+          "stockingUsed": false,
+          "rightAngledCuttingShoe": false,
+          "taperAngle": {
+            "value": 30,
+            "uom": "deg"
+          },
+          "cuttingShoeOutsideDiameter": {
+            "value": 67,
+            "uom": "mm"
+          },
+          "lubricationFluidUsed": false,
+          "coreCatcherPresent": false,
+          "pistonPresent": false
+        },
+        "coreRecovery": null
+      },
+      {
+        "beginDepth": {
+          "value": 0,
+          "uom": "m"
+        },
+        "endDepth": {
+          "value": 1.3,
+          "uom": "m"
+        },
+        "preTreatment": {
+          "code": "geen",
+          "codeSpace": "urn:bro:bhrgt:PreTreatment"
+        },
+        "samplingMethod": {
+          "code": "opDiepteLosroeren",
+          "codeSpace": "urn:bro:bhrgt:SamplingMethod"
+        },
+        "samplingQuality": {
+          "code": "klasseD",
+          "codeSpace": "urn:bro:bhrgt:SamplingQuality"
+        },
+        "orientatedSampled": null,
+        "sampler": null,
+        "coreRecovery": null
+      }
+    ],
+    "contaminatedInterval": [],
+    "completedInterval": [
+      {
+        "beginDepth": {
+          "value": 0,
+          "uom": "m"
+        },
+        "endDepth": {
+          "value": 0.2,
+          "uom": "m"
+        },
+        "permanentCasingPresent": false,
+        "diameterPermanentCasing": null,
+        "materialPermanentCasing": null,
+        "backfillMaterial": {
+          "code": "zand",
+          "codeSpace": "urn:bro:bhrgt:BackfillMaterial"
+        },
+        "backfillMaterialWashed": true,
+        "backfillMaterialCertified": true
+      },
+      {
+        "beginDepth": {
+          "value": 0.2,
+          "uom": "m"
+        },
+        "endDepth": {
+          "value": 1.3,
+          "uom": "m"
+        },
+        "permanentCasingPresent": false,
+        "diameterPermanentCasing": null,
+        "materialPermanentCasing": null,
+        "backfillMaterial": {
+          "code": "bentoniet",
+          "codeSpace": "urn:bro:bhrgt:BackfillMaterial"
+        },
+        "backfillMaterialWashed": null,
+        "backfillMaterialCertified": true
+      }
+    ]
+  },
+  "siteCharacteristic": null,
+  "fluidMudLayer": null,
+  "boreholeSampleDescription": {
+    "descriptionReportDate": "2020-02-21",
+    "descriptionProcedure": [
+      {
+        "code": "ISO14688d1v2019c2020",
+        "codeSpace": "urn:bro:bhrgt:DescriptionProcedure"
+      }
+    ],
+    "descriptionOperator": null,
+    "descriptiveBoreholeLog": [
+      {
+        "descriptionQuality": {
+          "code": "klasse2geroerd",
+          "codeSpace": "urn:bro:bhrgt:DescriptionQuality"
+        },
+        "continuouslySampled": "nee",
+        "descriptionLocation": {
+          "code": "veld",
+          "codeSpace": "urn:bro:bhrgt:DescriptionLocation"
+        },
+        "describedMaterial": {
+          "code": "grond",
+          "codeSpace": "urn:bro:bhrgt:DescribedMaterial"
+        },
+        "sampleMoistness": {
+          "code": "veldvochtig",
+          "codeSpace": "urn:bro:bhrgt:SampleMoistness"
+        },
+        "boreholeLogChecked": false,
+        "meanHighestGroundwaterLevel": null,
+        "meanLowestGroundwaterLevel": null,
+        "layer": [
+          {
+            "upperBoundary": {
+              "value": 0,
+              "uom": "m"
+            },
+            "upperBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "lowerBoundary": {
+              "value": 0.1,
+              "uom": "m"
+            },
+            "lowerBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "anthropogenic": "ja",
+            "activityType": null,
+            "specialMaterial": null,
+            "slant": null,
+            "internalStructureIntact": null,
+            "bedded": null,
+            "compositeLayer": null,
+            "bedding": null,
+            "soil": {
+              "geotechnicalSoilName": {
+                "code": "kleiigZand",
+                "codeSpace": "urn:bro:bhrgt:GeotechnicalSoilName"
+              },
+              "soilNameNEN5104": null,
+              "gravelContentClassNEN5104": null,
+              "organicMatterContentClassNEN5104": null,
+              "tertiaryConstituent": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:TertiaryConstituent"
+                }
+              ],
+              "colour": {
+                "code": "lichtbruin",
+                "codeSpace": "urn:bro:bhrgt:Colour"
+              },
+              "mottled": null,
+              "interbedding": null,
+              "dispersedInhomogeneity": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:DispersedInhomogeneity"
+                }
+              ],
+              "carbonateContentClass": null,
+              "organicMatterContentClass": {
+                "code": "sterkOrganisch",
+                "codeSpace": "urn:bro:bhrgt:OrganicMatterContentClass"
+              },
+              "crossBedding": null,
+              "gradedBedding": null,
+              "mixed": null,
+              "mixingType": null,
+              "gravelMedianClass": null,
+              "fineGravelContentClass": null,
+              "mediumCoarseGravelContentClass": null,
+              "veryCoarseGravelContentClass": null,
+              "sandMedianClass": {
+                "code": "fijn",
+                "codeSpace": "urn:bro:bhrgt:SandMedianClass"
+              },
+              "sandSortingNEN5104": null,
+              "peatType": null,
+              "organicSoilTexture": null,
+              "fineSoilConsistency": null,
+              "organicSoilConsistency": null,
+              "peatTensileStrength": null,
+              "geotechnicalDepositionalCharacteristic": null,
+              "depositionalAge": null,
+              "grainshape": {
+                "sizeFraction": {
+                  "code": "zand",
+                  "codeSpace": "urn:bro:bhrgt:SizeFraction"
+                },
+                "angularity": {
+                  "code": "subhoekig",
+                  "codeSpace": "urn:bro:bhrgt:Angularity"
+                },
+                "sphericity": {
+                  "code": "bol",
+                  "codeSpace": "urn:bro:bhrgt:Sphericity"
+                },
+                "roughness": null
+              }
+            },
+            "rock": null
+          },
+          {
+            "upperBoundary": {
+              "value": 0.1,
+              "uom": "m"
+            },
+            "upperBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "lowerBoundary": {
+              "value": 0.6,
+              "uom": "m"
+            },
+            "lowerBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "anthropogenic": "ja",
+            "activityType": null,
+            "specialMaterial": null,
+            "slant": null,
+            "internalStructureIntact": null,
+            "bedded": null,
+            "compositeLayer": null,
+            "bedding": null,
+            "soil": {
+              "geotechnicalSoilName": {
+                "code": "zwakGrindigZand",
+                "codeSpace": "urn:bro:bhrgt:GeotechnicalSoilName"
+              },
+              "soilNameNEN5104": null,
+              "gravelContentClassNEN5104": null,
+              "organicMatterContentClassNEN5104": null,
+              "tertiaryConstituent": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:TertiaryConstituent"
+                }
+              ],
+              "colour": {
+                "code": "lichtgeel",
+                "codeSpace": "urn:bro:bhrgt:Colour"
+              },
+              "mottled": null,
+              "interbedding": null,
+              "dispersedInhomogeneity": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:DispersedInhomogeneity"
+                }
+              ],
+              "carbonateContentClass": null,
+              "organicMatterContentClass": {
+                "code": "nietOrganisch",
+                "codeSpace": "urn:bro:bhrgt:OrganicMatterContentClass"
+              },
+              "crossBedding": null,
+              "gradedBedding": null,
+              "mixed": null,
+              "mixingType": null,
+              "gravelMedianClass": null,
+              "fineGravelContentClass": null,
+              "mediumCoarseGravelContentClass": null,
+              "veryCoarseGravelContentClass": null,
+              "sandMedianClass": {
+                "code": "fijn",
+                "codeSpace": "urn:bro:bhrgt:SandMedianClass"
+              },
+              "sandSortingNEN5104": null,
+              "peatType": null,
+              "organicSoilTexture": null,
+              "fineSoilConsistency": null,
+              "organicSoilConsistency": null,
+              "peatTensileStrength": null,
+              "geotechnicalDepositionalCharacteristic": null,
+              "depositionalAge": null,
+              "grainshape": {
+                "sizeFraction": {
+                  "code": "zand",
+                  "codeSpace": "urn:bro:bhrgt:SizeFraction"
+                },
+                "angularity": {
+                  "code": "subhoekig",
+                  "codeSpace": "urn:bro:bhrgt:Angularity"
+                },
+                "sphericity": {
+                  "code": "bol",
+                  "codeSpace": "urn:bro:bhrgt:Sphericity"
+                },
+                "roughness": null
+              }
+            },
+            "rock": null
+          },
+          {
+            "upperBoundary": {
+              "value": 0.6,
+              "uom": "m"
+            },
+            "upperBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "lowerBoundary": {
+              "value": 0.9,
+              "uom": "m"
+            },
+            "lowerBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "anthropogenic": "ja",
+            "activityType": null,
+            "specialMaterial": null,
+            "slant": null,
+            "internalStructureIntact": null,
+            "bedded": null,
+            "compositeLayer": null,
+            "bedding": null,
+            "soil": {
+              "geotechnicalSoilName": {
+                "code": "zwakGrindigZand",
+                "codeSpace": "urn:bro:bhrgt:GeotechnicalSoilName"
+              },
+              "soilNameNEN5104": null,
+              "gravelContentClassNEN5104": null,
+              "organicMatterContentClassNEN5104": null,
+              "tertiaryConstituent": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:TertiaryConstituent"
+                }
+              ],
+              "colour": {
+                "code": "lichtgeel",
+                "codeSpace": "urn:bro:bhrgt:Colour"
+              },
+              "mottled": null,
+              "interbedding": null,
+              "dispersedInhomogeneity": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:DispersedInhomogeneity"
+                }
+              ],
+              "carbonateContentClass": null,
+              "organicMatterContentClass": {
+                "code": "nietOrganisch",
+                "codeSpace": "urn:bro:bhrgt:OrganicMatterContentClass"
+              },
+              "crossBedding": null,
+              "gradedBedding": null,
+              "mixed": null,
+              "mixingType": null,
+              "gravelMedianClass": null,
+              "fineGravelContentClass": null,
+              "mediumCoarseGravelContentClass": null,
+              "veryCoarseGravelContentClass": null,
+              "sandMedianClass": {
+                "code": "fijn",
+                "codeSpace": "urn:bro:bhrgt:SandMedianClass"
+              },
+              "sandSortingNEN5104": null,
+              "peatType": null,
+              "organicSoilTexture": null,
+              "fineSoilConsistency": null,
+              "organicSoilConsistency": null,
+              "peatTensileStrength": null,
+              "geotechnicalDepositionalCharacteristic": null,
+              "depositionalAge": null,
+              "grainshape": {
+                "sizeFraction": {
+                  "code": "zand",
+                  "codeSpace": "urn:bro:bhrgt:SizeFraction"
+                },
+                "angularity": {
+                  "code": "subhoekig",
+                  "codeSpace": "urn:bro:bhrgt:Angularity"
+                },
+                "sphericity": {
+                  "code": "bol",
+                  "codeSpace": "urn:bro:bhrgt:Sphericity"
+                },
+                "roughness": null
+              }
+            },
+            "rock": null
+          },
+          {
+            "upperBoundary": {
+              "value": 0.9,
+              "uom": "m"
+            },
+            "upperBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "lowerBoundary": {
+              "value": 1.2,
+              "uom": "m"
+            },
+            "lowerBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "anthropogenic": "nee",
+            "activityType": null,
+            "specialMaterial": null,
+            "slant": null,
+            "internalStructureIntact": null,
+            "bedded": null,
+            "compositeLayer": null,
+            "bedding": null,
+            "soil": {
+              "geotechnicalSoilName": {
+                "code": "zand",
+                "codeSpace": "urn:bro:bhrgt:GeotechnicalSoilName"
+              },
+              "soilNameNEN5104": null,
+              "gravelContentClassNEN5104": null,
+              "organicMatterContentClassNEN5104": null,
+              "tertiaryConstituent": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:TertiaryConstituent"
+                }
+              ],
+              "colour": {
+                "code": "donkergrijs",
+                "codeSpace": "urn:bro:bhrgt:Colour"
+              },
+              "mottled": null,
+              "interbedding": null,
+              "dispersedInhomogeneity": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:DispersedInhomogeneity"
+                }
+              ],
+              "carbonateContentClass": null,
+              "organicMatterContentClass": {
+                "code": "sterkOrganisch",
+                "codeSpace": "urn:bro:bhrgt:OrganicMatterContentClass"
+              },
+              "crossBedding": null,
+              "gradedBedding": null,
+              "mixed": null,
+              "mixingType": null,
+              "gravelMedianClass": null,
+              "fineGravelContentClass": null,
+              "mediumCoarseGravelContentClass": null,
+              "veryCoarseGravelContentClass": null,
+              "sandMedianClass": {
+                "code": "fijn",
+                "codeSpace": "urn:bro:bhrgt:SandMedianClass"
+              },
+              "sandSortingNEN5104": null,
+              "peatType": null,
+              "organicSoilTexture": null,
+              "fineSoilConsistency": null,
+              "organicSoilConsistency": null,
+              "peatTensileStrength": null,
+              "geotechnicalDepositionalCharacteristic": null,
+              "depositionalAge": null,
+              "grainshape": {
+                "sizeFraction": {
+                  "code": "zand",
+                  "codeSpace": "urn:bro:bhrgt:SizeFraction"
+                },
+                "angularity": {
+                  "code": "subhoekig",
+                  "codeSpace": "urn:bro:bhrgt:Angularity"
+                },
+                "sphericity": {
+                  "code": "bol",
+                  "codeSpace": "urn:bro:bhrgt:Sphericity"
+                },
+                "roughness": null
+              }
+            },
+            "rock": null
+          },
+          {
+            "upperBoundary": {
+              "value": 1.2,
+              "uom": "m"
+            },
+            "upperBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "lowerBoundary": {
+              "value": 1.3,
+              "uom": "m"
+            },
+            "lowerBoundaryDetermination": {
+              "code": "afgeleid",
+              "codeSpace": "urn:bro:bhrgt:BoundaryPositioningMethod"
+            },
+            "anthropogenic": "nee",
+            "activityType": null,
+            "specialMaterial": null,
+            "slant": null,
+            "internalStructureIntact": null,
+            "bedded": null,
+            "compositeLayer": null,
+            "bedding": null,
+            "soil": {
+              "geotechnicalSoilName": {
+                "code": "zand",
+                "codeSpace": "urn:bro:bhrgt:GeotechnicalSoilName"
+              },
+              "soilNameNEN5104": null,
+              "gravelContentClassNEN5104": null,
+              "organicMatterContentClassNEN5104": null,
+              "tertiaryConstituent": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:TertiaryConstituent"
+                }
+              ],
+              "colour": {
+                "code": "lichtgeel",
+                "codeSpace": "urn:bro:bhrgt:Colour"
+              },
+              "mottled": null,
+              "interbedding": null,
+              "dispersedInhomogeneity": [
+                {
+                  "code": "geen",
+                  "codeSpace": "urn:bro:bhrgt:DispersedInhomogeneity"
+                }
+              ],
+              "carbonateContentClass": null,
+              "organicMatterContentClass": {
+                "code": "nietOrganisch",
+                "codeSpace": "urn:bro:bhrgt:OrganicMatterContentClass"
+              },
+              "crossBedding": null,
+              "gradedBedding": null,
+              "mixed": null,
+              "mixingType": null,
+              "gravelMedianClass": null,
+              "fineGravelContentClass": null,
+              "mediumCoarseGravelContentClass": null,
+              "veryCoarseGravelContentClass": null,
+              "sandMedianClass": {
+                "code": "fijn",
+                "codeSpace": "urn:bro:bhrgt:SandMedianClass"
+              },
+              "sandSortingNEN5104": null,
+              "peatType": null,
+              "organicSoilTexture": null,
+              "fineSoilConsistency": null,
+              "organicSoilConsistency": null,
+              "peatTensileStrength": null,
+              "geotechnicalDepositionalCharacteristic": null,
+              "depositionalAge": null,
+              "grainshape": {
+                "sizeFraction": {
+                  "code": "zand",
+                  "codeSpace": "urn:bro:bhrgt:SizeFraction"
+                },
+                "angularity": {
+                  "code": "subhoekig",
+                  "codeSpace": "urn:bro:bhrgt:Angularity"
+                },
+                "sphericity": {
+                  "code": "bol",
+                  "codeSpace": "urn:bro:bhrgt:Sphericity"
+                },
+                "roughness": null
+              }
+            },
+            "rock": null
+          }
+        ],
+        "notDescribedInterval": [],
+        "postSedimentaryDiscontinuity": []
+      }
+    ]
+  },
+  "boreholeSampleAnalysis": {
+    "analysisReportDate": "2020-03-03",
+    "analysisProcedure": {
+      "code": "geen",
+      "codeSpace": "urn:bro:bhrgt:AnalysisProcedure"
+    },
+    "analysisOperator": null,
+    "investigatedInterval": [
+      {
+        "beginDepth": {
+          "value": 1.12,
+          "uom": "m"
+        },
+        "endDepth": {
+          "value": 1.18,
+          "uom": "m"
+        },
+        "sampleQuality": {
+          "code": "QM2",
+          "codeSpace": "urn:bro:bhrgt:SampleQuality"
+        },
+        "analysisType": {
+          "code": "korrelgrootteverdeling",
+          "codeSpace": "urn:bro:bhrgt:AnalysisType"
+        },
+        "waterContentDetermined": true,
+        "organicMatterContentDetermined": false,
+        "carbonateContentDetermined": false,
+        "volumetricMassDensityDetermined": true,
+        "volumetricMassDensitySolidsDetermined": false,
+        "described": false,
+        "investigatedMaterial": null,
+        "waterContentDetermination": {
+          "determinationProcedure": {
+            "code": "ISO17892d1v2014",
+            "codeSpace": "urn:bro:bhrgt:DeterminationProcedure"
+          },
+          "determinationMethod": {
+            "code": "drogen",
+            "codeSpace": "urn:bro:bhrgt:DeterminationMethod"
+          },
+          "sampleMoistness": {
+            "code": "veldvochtig",
+            "codeSpace": "urn:bro:bhrgt:SampleMoistness"
+          },
+          "removedMaterial": [
+            {
+              "code": "geen",
+              "codeSpace": "urn:bro:bhrgt:RemovedMaterial"
+            }
+          ],
+          "waterContent": {
+            "value": 31.6,
+            "uom": "%"
+          },
+          "dryingTemperature": {
+            "code": "105graden",
+            "codeSpace": "urn:bro:bhrgt:DryingTemperature"
+          },
+          "dryingPeriod": {
+            "code": "16tot24uur",
+            "codeSpace": "urn:bro:bhrgt:DryingPeriod"
+          },
+          "saltCorrectionMethod": {
+            "code": "nietToegepast",
+            "codeSpace": "urn:bro:bhrgt:SaltCorrectionMethod"
+          },
+          "performanceIrregularity": []
+        },
+        "volumetricMassDensityDetermination": {
+          "determinationProcedure": {
+            "code": "ISO17892d2v2014",
+            "codeSpace": "urn:bro:bhrgt:DeterminationProcedure"
+          },
+          "determinationMethod": {
+            "code": "volumeVoorbepaald",
+            "codeSpace": "urn:bro:bhrgt:DeterminationMethod"
+          },
+          "sampleMoistness": {
+            "code": "veldvochtig",
+            "codeSpace": "urn:bro:bhrgt:SampleMoistness"
+          },
+          "volumetricMassDensity": {
+            "value": 1.779,
+            "uom": "g/cm3"
+          },
+          "performanceIrregularity": []
+        },
+        "particleSizeDistributionDetermination": {
+          "determinationProcedure": {
+            "code": "ISO17892d4v2016enISO13317d3v2001",
+            "codeSpace": "urn:bro:bhrgt:DeterminationProcedure"
+          },
+          "determinationMethod": {
+            "code": "natDroogZevenRoentgen",
+            "codeSpace": "urn:bro:bhrgt:DeterminationMethod"
+          },
+          "fractionDistribution": {
+            "code": "uitgebreidStandaard",
+            "codeSpace": "urn:bro:bhrgt:FractionDistribution"
+          },
+          "dispersionMethod": {
+            "code": "roerenDispersiemiddel",
+            "codeSpace": "urn:bro:bhrgt:DispersionMethod"
+          },
+          "removedMaterial": [
+            {
+              "code": "geen",
+              "codeSpace": "urn:bro:bhrgt:RemovedMaterial"
+            }
+          ],
+          "equivalentMassDeterminationMethod": {
+            "code": "massaAangenomen",
+            "codeSpace": "urn:bro:bhrgt:EquivalentMassDeterminationMethod"
+          },
+          "equivalentMass": {
+            "value": 2.65,
+            "uom": "g/cm3"
+          },
+          "usedOpticalModel": null,
+          "performanceIrregularity": [],
+          "materialIrregularity": [],
+          "fractionSmaller63um": {
+            "value": 5,
+            "uom": "%"
+          },
+          "fractionLarger63um": {
+            "value": 95,
+            "uom": "%"
+          },
+          "fraction0to2um": {
+            "value": 2.6,
+            "uom": "%"
+          },
+          "fraction2to4um": {
+            "value": 0.4,
+            "uom": "%"
+          },
+          "fraction4to8um": {
+            "value": 0.4,
+            "uom": "%"
+          },
+          "fraction8to16um": {
+            "value": 0.6,
+            "uom": "%"
+          },
+          "fraction16to32um": {
+            "value": 0.5,
+            "uom": "%"
+          },
+          "fraction32to50um": {
+            "value": 0.2,
+            "uom": "%"
+          },
+          "fraction50to63um": {
+            "value": 0.3,
+            "uom": "%"
+          },
+          "fraction2to32um": null,
+          "fraction63to90um": {
+            "value": 1,
+            "uom": "%"
+          },
+          "fraction90to125um": {
+            "value": 3.5,
+            "uom": "%"
+          },
+          "fraction125to180um": {
+            "value": 41.2,
+            "uom": "%"
+          },
+          "fraction180to250um": {
+            "value": 29.8,
+            "uom": "%"
+          },
+          "fraction250to355um": {
+            "value": 10.4,
+            "uom": "%"
+          },
+          "fraction355to500um": {
+            "value": 3.3,
+            "uom": "%"
+          },
+          "fraction500to710um": {
+            "value": 1.7,
+            "uom": "%"
+          },
+          "fraction710to1000um": {
+            "value": 1,
+            "uom": "%"
+          },
+          "fraction1000to1400um": {
+            "value": 0.6,
+            "uom": "%"
+          },
+          "fraction1400umto2mm": {
+            "value": 0.4,
+            "uom": "%"
+          },
+          "fraction2to4mm": {
+            "value": 0.3,
+            "uom": "%"
+          },
+          "fraction4to8mm": {
+            "value": 0.7,
+            "uom": "%"
+          },
+          "fraction8to16mm": {
+            "value": 1.1,
+            "uom": "%"
+          },
+          "fraction16to31_5mm": {
+            "value": 0,
+            "uom": "%"
+          },
+          "fraction31_5to63mm": {
+            "value": 0,
+            "uom": "%"
+          },
+          "fractionLarger63mm": {
+            "value": 0,
+            "uom": "%"
+          },
+          "fraction63to75um": null,
+          "fraction75to90um": null,
+          "fraction90to106um": null,
+          "fraction106to125um": null,
+          "fraction125to150um": null,
+          "fraction150to180um": null,
+          "fraction180to212um": null,
+          "fraction212to250um": null,
+          "fraction4to5_6mm": null,
+          "fraction5_6to8mm": null,
+          "fraction8to11_2mm": null,
+          "fraction11_2to16mm": null,
+          "fraction16to20mm": null,
+          "fraction20to31_5mm": null
+        }
+      }
+    ]
+  }
+}

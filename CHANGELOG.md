@@ -19,6 +19,14 @@ While the major version is `0`, breaking changes are released as minor versions.
   unchanged. A `<parameters>` flag that isn't a known CPT column is now skipped
   instead of becoming an untyped row key.
 
+### Fixed
+
+- **A missing `numberOfFalls` is `null`, not `0`.** The element is optional in
+  the XSD, and a plasticity point without it was reported as zero falls. It now
+  reads as unknown, like every other optional leaf. `stepNumber` in settlement and
+  direct-shear steps is decoded the same way; it is mandatory in the XSD, so
+  valid documents are unaffected.
+
 ## [0.11.0] - 2026-10-23
 
 ### Added
