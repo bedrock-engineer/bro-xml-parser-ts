@@ -8,6 +8,17 @@ While the major version is `0`, breaking changes are released as minor versions.
 
 ## [Unreleased]
 
+### Changed
+
+- **`CPTMeasurement` and `DissipationMeasurement` are derived from their column
+  lists instead of written by hand.** Their types now match what the parser
+  returns. Every `CPTMeasurement` column is optional and `number | null`, so
+  `penetrationLength` and `coneResistance` are no longer typed as always present.
+  `DissipationMeasurement.elapsedTime` is `number | null`. A sentinel or `NaN`
+  cell already decoded to `null`; the old types hid that. Parsed output is
+  unchanged. A `<parameters>` flag that isn't a known CPT column is now skipped
+  instead of becoming an untyped row key.
+
 ## [0.11.0] - 2026-10-23
 
 ### Added

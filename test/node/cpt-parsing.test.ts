@@ -288,8 +288,8 @@ describe('CPT Parsing (Node)', () => {
       expect(measurements.length).toBeGreaterThan(1000);
 
       for (let i = 1; i < measurements.length; i++) {
-        expect(measurements[i].penetrationLength).toBeGreaterThanOrEqual(
-          measurements[i - 1].penetrationLength
+        expect(measurements[i].penetrationLength ?? 0).toBeGreaterThanOrEqual(
+          measurements[i - 1].penetrationLength ?? 0
         );
       }
     });

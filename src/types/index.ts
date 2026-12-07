@@ -86,61 +86,6 @@ export interface Location {
 }
 
 /**
- * CPT measurement row (dynamic fields based on parameters)
- * @internal
- */
-export interface CPTMeasurement {
-  // Always present
-  penetrationLength: number;
-  depth?: number;
-
-  // Core measurements
-  elapsedTime?: number;
-  coneResistance: number | null;
-  correctedConeResistance?: number | null;
-  netConeResistance?: number | null;
-  localFriction?: number | null;
-  frictionRatio?: number | null;
-
-  // Pore pressure
-  porePressureU1?: number | null;
-  porePressureU2?: number | null;
-  porePressureU3?: number | null;
-  poreRatio?: number | null;
-
-  // Inclination
-  inclinationX?: number | null;
-  inclinationY?: number | null;
-  inclinationEW?: number | null;
-  inclinationNS?: number | null;
-  inclinationResultant?: number | null;
-
-  // Magnetic field
-  magneticFieldStrengthX?: number | null;
-  magneticFieldStrengthY?: number | null;
-  magneticFieldStrengthZ?: number | null;
-  magneticFieldStrengthTotal?: number | null;
-  magneticInclination?: number | null;
-  magneticDeclination?: number | null;
-
-  // Other
-  electricalConductivity?: number | null;
-  temperature?: number | null;
-}
-
-/**
- * Single measurement row in a dissipation test (pore pressure decay over time)
- * @internal
- */
-export interface DissipationMeasurement {
-  elapsedTime: number;
-  coneResistance: number | null;
-  porePressureU1: number | null;
-  porePressureU2: number | null;
-  porePressureU3: number | null;
-}
-
-/**
  * Complete CPT data (metadata + measurements).
  *
  * Inferred from `CPT_PRODUCER`; `meta` (parse metadata) and the optional
@@ -152,6 +97,8 @@ export type CPTData = { dataType: "CPT"; meta: ParseMeta<"CPT">; alias?: string 
 
 /** One dissipation test (pore-pressure decay). @internal */
 export type { DissipationTest } from "../schemas/cpt-curation.js";
+/** CPT measurement rows, derived from their column lists. @internal */
+export type { CPTMeasurement, DissipationMeasurement } from "../schemas/cpt-curation.js";
 /** A layer removed before the CPT. Derived from the generated CPT schema. @internal */
 export type RemovedLayer = NonNullable<
   Produced<typeof CPT_PRODUCER>["additionalInvestigation"]

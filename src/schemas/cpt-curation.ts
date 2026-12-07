@@ -10,26 +10,71 @@
  */
 
 import type { NodeLens, Produced } from "../core/producer.js";
-import type { CPTMeasurement, DissipationMeasurement } from "../types/index.js";
 import { object, array, custom, measure, date } from "../core/producer.js";
-import { decodeColumns, col, type ColumnSpec } from "../core/columns.js";
+import { decodeColumns, col, type ColumnSpec, type RowOf } from "../core/columns.js";
+
+/**
+ * Every column a CPT measurement block can carry, in the XSD order of the
+ * `<parameters>` flags. A document's flags select which of these it carries.
+ */
+const CPT_MEASUREMENT_COLUMNS = [
+  "penetrationLength",
+  "depth",
+  "elapsedTime",
+  "coneResistance",
+  "correctedConeResistance",
+  "netConeResistance",
+  "magneticFieldStrengthX",
+  "magneticFieldStrengthY",
+  "magneticFieldStrengthZ",
+  "magneticFieldStrengthTotal",
+  "electricalConductivity",
+  "inclinationEW",
+  "inclinationNS",
+  "inclinationX",
+  "inclinationY",
+  "inclinationResultant",
+  "magneticInclination",
+  "magneticDeclination",
+  "localFriction",
+  "poreRatio",
+  "temperature",
+  "porePressureU1",
+  "porePressureU2",
+  "porePressureU3",
+  "frictionRatio",
+] as const;
+
+type CPTMeasurementColumn = (typeof CPT_MEASUREMENT_COLUMNS)[number];
+
+const CPT_MEASUREMENT_COLUMN_SET: ReadonlySet<string> = new Set(CPT_MEASUREMENT_COLUMNS);
+
+/**
+ * One CPT measurement row. A key is present only when the document's flags
+ * include that column; its cell decodes to `null` for an empty or sentinel value.
+ */
+export type CPTMeasurement = Partial<Record<CPTMeasurementColumn, number | null>>;
 
 /** Fixed columns of a dissipation-test time-series. */
-const DISSIPATION_COLUMNS: Array<ColumnSpec> = [
+const DISSIPATION_COLUMNS = [
   { name: "elapsedTime", parse: col.num },
   { name: "coneResistance", parse: col.num, optional: true },
   { name: "porePressureU1", parse: col.num, optional: true },
   { name: "porePressureU2", parse: col.num, optional: true },
   { name: "porePressureU3", parse: col.num, optional: true },
-];
+] as const satisfies ReadonlyArray<ColumnSpec>;
+
+/** One dissipation-test row: every column, `null` when its cell is empty or a sentinel. */
+export type DissipationMeasurement = RowOf<typeof DISSIPATION_COLUMNS>;
 
 /**
  * Parse the embedded measurement CSV. Mounted on the `conePenetrationTest`
  * observation node: the CSV `values` live inside it, while the `parameters`
  * ja/nee column flags are a sibling under the survey — reached via the parent
  * axis (`../`). The flags say which columns the CSV carries (in document order);
- * `values` always carries every column, so unflagged positions are skipped.
- * Rows are sorted by penetration length (BRO does not guarantee depth order).
+ * `values` always carries every column, so unflagged positions are skipped, as
+ * are flags that aren't a known column. Rows are sorted by penetration length
+ * (BRO does not guarantee depth order).
  */
 function parseMeasurements(lens: NodeLens): Array<CPTMeasurement> {
   const enc = (attr: string, fallback: string): string =>
@@ -43,7 +88,9 @@ function parseMeasurements(lens: NodeLens): Array<CPTMeasurement> {
   const spec: Array<ColumnSpec | null> = (parameters ? parameters.all("./*") : []).map((param) => {
     const columnName = param.name();
     const included = (param.text() ?? "").toLowerCase() === "ja";
-    return columnName && included ? { name: columnName, parse: col.num } : null;
+    return columnName && included && CPT_MEASUREMENT_COLUMN_SET.has(columnName)
+      ? { name: columnName, parse: col.num }
+      : null;
   });
   if (spec.every((c) => c === null)) {
     return [];
@@ -52,9 +99,9 @@ function parseMeasurements(lens: NodeLens): Array<CPTMeasurement> {
   const rows = decodeColumns<CPTMeasurement>(lens.textAt(".//cptcommon:values"), spec, {
     rowSeparator: enc("blockSeparator", ";"),
     colSeparator: enc("tokenSeparator", ","),
-  }).filter((m) => Object.values(m).some((v) => v !== null && v !== undefined));
+  }).filter((m) => Object.values(m).some((v) => v !== null));
 
-  return rows.sort((a, b) => a.penetrationLength - b.penetrationLength);
+  return rows.sort((a, b) => (a.penetrationLength ?? 0) - (b.penetrationLength ?? 0));
 }
 
 /**
