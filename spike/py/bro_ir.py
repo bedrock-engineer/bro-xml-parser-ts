@@ -16,7 +16,6 @@ Schema plus the `bro:` vocabulary. Everything type-specific is in the IR.
 from __future__ import annotations
 
 import json
-import math
 import re
 import sys
 from pathlib import Path
@@ -26,37 +25,24 @@ from jsonschema import Draft202012Validator, FormatChecker
 from lxml import etree
 
 # ---------------------------------------------------------------------------
-# JavaScript-compatible number parsing (the reference reader is TypeScript)
+# Numbers: the whole text must be a number (xs:decimal or xs:double lexical form)
 # ---------------------------------------------------------------------------
 
 SENTINEL = -999999
-_JS_FLOAT_PREFIX = re.compile(r"\s*([+-]?(?:Infinity|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?))")
-_JS_INT_PREFIX = re.compile(r"\s*([+-]?\d+)")
-_JS_NUMBER = re.compile(r"[+-]?(?:Infinity|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)")
+_DECIMAL = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
+_INTEGER = re.compile(r"[+-]?\d+")
 
 
-def js_parse_float(s: str) -> float:
-    """`Number.parseFloat`: the longest numeric prefix, else NaN."""
-    m = _JS_FLOAT_PREFIX.match(s)
-    return float(m.group(1).replace("Infinity", "inf")) if m else math.nan
-
-
-def js_parse_int(s: str) -> float:
-    """`Number.parseInt(s, 10)`: the leading integer, else NaN."""
-    m = _JS_INT_PREFIX.match(s)
-    return int(m.group(1)) if m else math.nan
-
-
-def js_number(s: str) -> float:
-    """`Number(s)`: the whole (trimmed) string as a number; empty is 0."""
+def to_float(s: str) -> float | None:
+    """The text as a number, or None when it is not one."""
     t = s.strip()
-    if t == "":
-        return 0
-    return float(t.replace("Infinity", "inf")) if _JS_NUMBER.fullmatch(t) else math.nan
+    return float(t) if _DECIMAL.fullmatch(t) else None
 
 
-def is_nan(v: Any) -> bool:
-    return isinstance(v, float) and math.isnan(v)
+def to_int(s: str) -> int | None:
+    """The text as an integer, or None when it is not one."""
+    t = s.strip()
+    return int(t) if _INTEGER.fullmatch(t) else None
 
 
 # ---------------------------------------------------------------------------
@@ -78,20 +64,18 @@ def _missing_number(raw: str | None) -> bool:
 def parse_float(raw: str | None, warn) -> float | None:
     if _missing_number(raw):
         return None
-    n = js_parse_float(raw)
-    if is_nan(n):
+    n = to_float(raw)
+    if n is None:
         warn(f'Failed to parse float value: "{raw}"')
-        return None
     return n
 
 
 def parse_int(raw: str | None, warn) -> int | None:
     if _missing_number(raw):
         return None
-    n = js_parse_int(raw)
-    if is_nan(n):
+    n = to_int(raw)
+    if n is None:
         warn(f'Failed to parse integer value: "{raw}"')
-        return None
     return n
 
 
@@ -119,19 +103,13 @@ def parse_date(raw: str | None) -> str | None:
 
 
 def _cell_num(raw: str):
-    t = raw.strip()
-    if t == "":
-        return None
-    n = js_parse_float(t)
-    return None if is_nan(n) or n == SENTINEL else n
+    n = to_float(raw)
+    return None if n == SENTINEL else n
 
 
 def _cell_int(raw: str):
-    t = raw.strip()
-    if t == "":
-        return None
-    n = js_parse_int(t)
-    return None if is_nan(n) or n == SENTINEL else n
+    n = to_int(raw)
+    return None if n == SENTINEL else n
 
 
 CELLS = {
@@ -319,8 +297,8 @@ class Reader:
             return None
         m = re.search(r"EPSG::?(\d+)", srs, re.IGNORECASE)
         epsg = f"EPSG:{m.group(1)}" if m else srs
-        coords = [js_number(c) for c in WHITESPACE.split(self.text_at(node, ".//gml:pos") or "")]
-        if len(coords) < 2 or is_nan(coords[0]) or is_nan(coords[1]):
+        coords = [to_float(c) for c in WHITESPACE.split(self.text_at(node, ".//gml:pos") or "")]
+        if len(coords) < 2 or coords[0] is None or coords[1] is None:
             return None
         first, second = coords[0], coords[1]
         if epsg in self.latitude_first:
@@ -368,7 +346,7 @@ class Reader:
             col_sep if isinstance(col_sep, str) else ",",
         )
         stated = self.text_at(node, spec["count"]) if "count" in spec else None
-        if stated is not None and js_number(stated) != len(rows):
+        if stated is not None and to_int(stated) != len(rows):
             self.warnings.append(f"CSV block states {stated} rows, decoded {len(rows)}")
         if "sortBy" in spec:
             key = spec["sortBy"]

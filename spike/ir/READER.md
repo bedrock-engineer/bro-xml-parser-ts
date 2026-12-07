@@ -97,13 +97,15 @@ leaf counts as found when its node exists. The allowed reasons are the IR's
 
 ### Numbers
 
-Empty text, the sentinel `-999999` and `NaN` (any case) are `null`. Any other
-text is read as a decimal number; text that is not a number warns `Failed to
-parse float value: "<text>"` (or `integer`) and gives `null`.
+Empty text, the sentinel `-999999` and `NaN` (any case) are `null`. Otherwise the
+whole trimmed text must be a number: for `number` the `xs:decimal`/`xs:double`
+form `[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?`, for `integer` `[+-]?\d+`. Text
+that is not a number warns `Failed to parse float value: "<text>"` (or `integer`)
+and gives `null`; `12abc` is not 12.
 
-The TypeScript reader reads the longest numeric prefix (`12abc` is 12), as
-JavaScript's `parseFloat` does. No fixture contains such text, and a third reader
-should not copy this: what a malformed number gives is not yet settled.
+The TypeScript reader still reads the longest numeric prefix, as JavaScript's
+`parseFloat` does. No fixture contains such text, so both readers agree on all of
+them; the TypeScript one should follow this rule.
 
 ### Locations
 
