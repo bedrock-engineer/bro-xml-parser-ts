@@ -71,6 +71,12 @@ interface ColumnsPatch {
 
 interface Curation {
   patches?: Record<string, Patch>;
+  /**
+   * Fields the XSD allows but BRO's documentation says the type does not use (O&M
+   * elements CPT inherits from its OGC profile). They are left out of the IR;
+   * `source` cites where BRO says so.
+   */
+  notUsed?: { source: string; fields: Array<string> };
 }
 
 /** One column of a SWE record: name, cell type, unit and nil values. */
@@ -118,6 +124,8 @@ const curation = JSON.parse(
 ) as Curation;
 const patches = curation.patches ?? {};
 const unusedPatches = new Set(Object.keys(patches));
+const notUsed = new Set(curation.notUsed?.fields ?? []);
+const unmatchedNotUsed = new Set(notUsed);
 
 // ---------------------------------------------------------------------------
 // Shared output shapes
@@ -359,6 +367,10 @@ function properties(nodes: Array<TreeNode>, parentPath: string): Record<string, 
   for (const node of nodes) {
     const key = fieldName(node);
     const namePath = parentPath ? `${parentPath}.${key}` : key;
+    if (notUsed.has(namePath)) {
+      unmatchedNotUsed.delete(namePath);
+      continue;
+    }
     const patch = patches[namePath] ?? {};
     if (patches[namePath]) unusedPatches.delete(namePath);
     if (key in out) continue;
@@ -403,6 +415,7 @@ if (!registration) throw new Error(`No ${target.key} registration object`);
 const tree = buildTree(registration.type);
 
 const body = objectSchema(properties(tree, ""), false);
+if (unmatchedNotUsed.size) throw new Error(`notUsed fields match no XSD node: ${[...unmatchedNotUsed].join(", ")}`);
 if (unusedPatches.size) throw new Error(`Patches match no XSD node: ${[...unusedPatches].join(", ")}`);
 
 const ir: Schema = {

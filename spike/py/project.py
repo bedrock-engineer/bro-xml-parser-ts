@@ -238,6 +238,8 @@ class Projection:
 
     def write(self, out: Path, title: str) -> dict:
         out.mkdir(parents=True, exist_ok=True)
+        for stale in out.glob("*.parquet"):
+            stale.unlink()
         resources = []
         for t in self.tables:
             schema = pa.schema([(f["name"], ARROW[f["type"]]) for f in t.fields])

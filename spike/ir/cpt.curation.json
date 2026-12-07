@@ -1,5 +1,5 @@
 {
-  "$comment": "CPT curation as data. The observations are generated from the XSD (cptcommon restricts O&M); the patches name the GML time element in the open phenomenonTime slot and decode the two SWE DataArrays (the CSV blocks) with the record definitions BRO publishes for them. Measurement rows are sorted by penetration length: BRO stores them out of measurement order, and depth order equals elapsed-time order.",
+  "$comment": "CPT curation as data. The observations are generated from the XSD (cptcommon restricts O&M); the patches name the GML time element in the open phenomenonTime slot and decode the two SWE DataArrays (the CSV blocks) with the record definitions BRO publishes for them. Measurement rows are sorted by penetration length: BRO stores them out of measurement order, and depth order equals elapsed-time order. The O&M elements BRO's CPT interface description says are not used (all but phenomenonTime and resultTime; procedure, featureOfInterest and observedProperty are always xsi:nil) are left out.",
   "patches": {
     "conePenetrometerSurvey.conePenetrationTest.phenomenonTime": {
       "element": "gml:TimeInstant"
@@ -24,5 +24,26 @@
         "name": "DissipationTestResultRecord"
       }
     }
+  },
+  "notUsed": {
+    "source": "Koppelvlakbeschrijving Uitgifteservice CPT, §10.1 OM_Observation: \"Alleen de volgende elementen worden gebruikt: phenomenonTime … resultTime … De overige elementen zijn optioneel en kunnen in een XML bericht weggelaten worden.\" https://www.bro-productomgeving.nl/bpo/latest/bodem-en-grondonderzoek/geotechnisch-sondeeronderzoek-cpt/koppelvlakbeschrijving-uitgifteservice-cpt",
+    "fields": [
+      "conePenetrometerSurvey.conePenetrationTest.type",
+      "conePenetrometerSurvey.conePenetrationTest.metadata",
+      "conePenetrometerSurvey.conePenetrationTest.relatedObservation",
+      "conePenetrometerSurvey.conePenetrationTest.validTime",
+      "conePenetrometerSurvey.conePenetrationTest.procedure",
+      "conePenetrometerSurvey.conePenetrationTest.parameter",
+      "conePenetrometerSurvey.conePenetrationTest.observedProperty",
+      "conePenetrometerSurvey.conePenetrationTest.featureOfInterest",
+      "conePenetrometerSurvey.dissipationTest.type",
+      "conePenetrometerSurvey.dissipationTest.metadata",
+      "conePenetrometerSurvey.dissipationTest.relatedObservation",
+      "conePenetrometerSurvey.dissipationTest.validTime",
+      "conePenetrometerSurvey.dissipationTest.procedure",
+      "conePenetrometerSurvey.dissipationTest.parameter",
+      "conePenetrometerSurvey.dissipationTest.observedProperty",
+      "conePenetrometerSurvey.dissipationTest.featureOfInterest"
+    ]
   }
 }

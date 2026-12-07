@@ -440,6 +440,26 @@ has one per type (`urn:bro:cpt:RegistrationStatus`, `urn:bro:gmw:…`). Main's
 the codelist; it appears only in `GMW-synthetic-geoohm.xml`, another synthetic
 fixture.
 
+**CPT leaves out the O&M elements BRO does not use.** CPT's cone penetration
+and dissipation tests are OGC Observations & Measurements (ISO 19156)
+observations. BRO keeps its messages valid against the OGC standards, so the
+BRO-wide O&M profile still allows `metadata`, `parameter`, `relatedObservation`,
+`validTime` and `type`, and requires `procedure`, `featureOfInterest` and
+`observedProperty`. The CPT interface description (Koppelvlakbeschrijving
+Uitgifteservice CPT, §10.1) says only `phenomenonTime` and `resultTime` are used;
+`relatedObservation` is not; `procedure`, `featureOfInterest` and
+`observedProperty` are not used and are sent as `xsi:nil`; "De overige elementen
+zijn optioneel en kunnen in een XML bericht weggelaten worden." The CPT curation
+lists those 16 fields (8 per observation) under `notUsed`, with that citation,
+and the IR leaves them out. No fixture had any value in them. The CPT package
+goes from 13 data tables, 8 always empty, to 5: `cpt`, `cptResult`,
+`dissipationTest`, `disResult`, `removedLayer`.
+
+CPT is the only type this applies to. BHR-GT, BHR-G and GMW contain no O&M at all,
+and GLD is built on O&M and fills `metadata`, `parameter` and `procedure`. Their
+interface documentation (berichtencatalogi) has no list of unused elements.
+BHR-G's 87 tables come from its own XSD's repeatable elements.
+
 ## Comparison
 
 | Question | Current (`TreeNode` → TS producers) | IR (JSON Schema + `bro:`) |
