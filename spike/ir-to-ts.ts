@@ -122,9 +122,10 @@ function rowType(name: string): string {
 }
 
 const fields = fieldsExpr(ir, "    ");
-const local = new Set(["gmlLocation", "columnsDecoder", "quantity", "partialDate"]);
-const combinators = [...used].filter((c) => !local.has(c)).sort();
-const spikeDecoders = ["columnsDecoder", "gmlLocation", "partialDate", "quantity"].filter((d) => used.has(d));
+// The spike's own leaves; `number`, `integer` and `measure` read numbers strictly.
+const spikeLeaves = ["columnsDecoder", "gmlLocation", "integer", "measure", "number", "partialDate", "quantity"];
+const combinators = [...used].filter((c) => !spikeLeaves.includes(c)).sort();
+const spikeDecoders = spikeLeaves.filter((d) => used.has(d));
 // Rendered first: rendering the row types decides whether `Quantity` is imported.
 const rowTypeSource = [...rowTypes].sort().map(rowType).join("\n\n");
 const source = `/**

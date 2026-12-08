@@ -102,22 +102,25 @@ def parse_date(raw: str | None) -> str | None:
 # ---------------------------------------------------------------------------
 
 
-def _cell_num(raw: str):
-    n = to_float(raw)
-    return None if n == SENTINEL else n
-
-
-def _cell_int(raw: str):
-    n = to_int(raw)
-    return None if n == SENTINEL else n
-
-
 CELLS = {
-    "number": _cell_num,
-    "integer": _cell_int,
+    "number": to_float,
+    "integer": to_int,
     "string": lambda raw: raw.strip() or None,
     "boolean": parse_boolean,
 }
+
+
+def _is_nil(raw: str, spec: dict) -> bool:
+    """A cell is nil when its text is one of the column's nil values, or, in a
+    numeric column, a number equal to one."""
+    nils = spec.get("nil", [])
+    text = raw.strip()
+    if text in nils:
+        return True
+    if spec.get("type", "number") not in ("number", "integer"):
+        return False
+    n = to_float(text)
+    return n is not None and any(to_float(v) == n for v in nils)
 
 
 def decode_columns(text: str | None, columns: list, row_sep, col_sep: str) -> list[dict]:
@@ -139,7 +142,9 @@ def decode_columns(text: str | None, columns: list, row_sep, col_sep: str) -> li
             if spec is None:
                 continue
             cell = cells[i].replace(spec["decimal"], ".") if i < len(cells) and "decimal" in spec else (cells[i] if i < len(cells) else None)
-            record[spec["name"]] = CELLS[spec.get("type", "number")](cell) if cell is not None else None
+            record[spec["name"]] = (
+                None if cell is None or _is_nil(cell, spec) else CELLS[spec.get("type", "number")](cell)
+            )
         out.append(record)
     return out
 

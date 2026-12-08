@@ -6,7 +6,9 @@
  * spike/refcodes/<domain>.json, where <domain> is the codelist URN without
  * `urn:bro:` and with `:` as `.` (`urn:bro:gmw:SockMaterial` → `gmw.SockMaterial`).
  *
- * The domains and version choice are those of scripts/codegen-reference-codes.ts.
+ * A codelist of a BRO type (`urn:bro:bhrg:…`) is taken in the newest version at or
+ * below the schema release its IR was built from (`bro:source.version`), so the
+ * codelists follow the IR. BRO's codelist URNs use the same type codes as the IRs.
  *
  * Usage: npx tsx spike/refcodes.ts
  */
@@ -19,15 +21,22 @@ const API = "https://publiek.broservices.nl/bro/refcodes/v1";
 const CACHE = path.join(SPIKE, "..", ".cache", "bro-refcodes");
 const OUT = path.join(SPIKE, "refcodes");
 
-/** The schema version the parser supports per data type; picks the codelist version. */
-const SUPPORTED_VERSIONS: Record<string, [number, number]> = {
-  cpt: [1, 1],
-  bhrgt: [2, 1],
-  bhrg: [3, 1],
-  bhrgcommon: [3, 1],
-  gmw: [1, 1],
-  gld: [1, 0],
-};
+/** Per BRO type (`urn:bro-xml-parser:ir:<type>`), the major and minor of the schema its IR was built from. */
+function irVersions(): Record<string, [number, number]> {
+  const out: Record<string, [number, number]> = {};
+  const dir = path.join(SPIKE, "ir");
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".schema.json"))) {
+    const ir = JSON.parse(fs.readFileSync(path.join(dir, file), "utf-8")) as {
+      $id: string;
+      "bro:source": { version: string };
+    };
+    const [major = NaN, minor = NaN] = ir["bro:source"].version.split(".").map(Number);
+    out[ir.$id.split(":").at(-1)!] = [major, minor];
+  }
+  return out;
+}
+
+const SCHEMA_VERSIONS = irVersions();
 
 interface RefCode {
   code: string;
@@ -50,7 +59,7 @@ interface RefDomain {
 
 /** A shared domain (`urn:bro:CoordinateTransformation`) or one of a supported type. */
 function isIncluded(uri: string): boolean {
-  return /^urn:bro:[A-Z]/.test(uri) || uri.split(":")[2]! in SUPPORTED_VERSIONS;
+  return /^urn:bro:[A-Z]/.test(uri) || uri.split(":")[2]! in SCHEMA_VERSIONS;
 }
 
 export function domainFile(uri: string): string {
@@ -71,12 +80,12 @@ async function fetchJson(url: string): Promise<unknown> {
   return body;
 }
 
-/** The newest version at or below the supported schema version, else the newest. */
+/** The newest version at or below the IR's schema version, else the newest. */
 function selectVersion(domain: RefDomain): RefDomainVersion | null {
   const versions = [...domain.refDomainVersions].sort(
     (a, b) => b.majorVersion - a.majorVersion || b.minorVersion - a.minorVersion,
   );
-  const target = SUPPORTED_VERSIONS[domain.uri.split(":")[2]!];
+  const target = SCHEMA_VERSIONS[domain.uri.split(":")[2]!];
   const atOrBelow = target
     ? versions.find(
         (v) => v.majorVersion < target[0] || (v.majorVersion === target[0] && v.minorVersion <= target[1]),

@@ -74,7 +74,9 @@ as found when its node exists.
 
 `bro:domain` (the URN of a code's codelist), `bro:occurs` (XSD cardinality) and
 `bro:unit` are also metadata for other consumers, such as a relational
-projection.
+projection. So are `description` and `bro:explanation`: the definition and
+explanation from the element's `xs:documentation` in the XSD, in Dutch as BRO
+writes them. Not every element has one; CPT's XSDs have none.
 
 ### Reference codes
 
@@ -102,10 +104,6 @@ whole trimmed text must be a number: for `number` the `xs:decimal`/`xs:double`
 form `[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?`, for `integer` `[+-]?\d+`. Text
 that is not a number warns `Failed to parse float value: "<text>"` (or `integer`)
 and gives `null`; `12abc` is not 12.
-
-The TypeScript reader still reads the longest numeric prefix, as JavaScript's
-`parseFloat` does. No fixture contains such text, so both readers agree on all of
-them; the TypeScript one should follow this rule.
 
 ### Locations
 
@@ -143,12 +141,14 @@ listed in the root's `bro:latitudeFirst` (EPSG:4258, every BRO
   record's 25 columns the test measured.
 - **Rows**: split the trimmed text into rows and skip empty ones. Split each row
   into cells. A row with fewer cells than there are (non-skipped) columns is
-  dropped. Each column reads the cell at its position, trimmed, by its `type`:
-  a number as in Numbers, except that it does not warn and any value equal to
-  −999999 is `null`.
+  dropped. Each column reads the cell at its position, trimmed. A cell is `null`
+  when its text is one of the column's `nil` values or, in a numeric column, a
+  number equal to one. Otherwise it is read by its `type`: a number must match the
+  whole text as in Numbers, without the sentinel rule and without warning; text
+  that is not a number is `null`.
 - **Order**: with `sortBy`, rows are sorted ascending by that column (stable;
   `null` sorts as 0). CPT uses it because BRO stores measurement rows out of
   measurement order.
 
-The record's `nil` values are −999999 (CPT) and `NaN` (BHR-GT), both of which
-the number rule already reads as `null`.
+The `nil` values are those BRO's record declares (`swe:nilValue`): −999999 for
+CPT and `NaN` for most BHR-GT columns.

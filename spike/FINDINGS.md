@@ -21,6 +21,11 @@ npx tsx spike/diff.ts cpt            # every difference from the current output
 ```
 
 ```sh
+npx tsx spike/refcodes.ts            # codelists, in the versions the IRs' schemas use
+npx tsx spike/check-versions.ts      # is every IR built from BRO's newest release?
+```
+
+```sh
 npx tsx spike/golden.ts bhrgt     # step 0: golden output from the current parser
 npx tsx spike/emit-ir.ts bhrgt    # step 1: XSD + ir/bhrgt.curation.json → ir/bhrgt.schema.json
 npx tsx spike/validate.ts bhrgt   # step 2: golden output validated against the IR
@@ -459,6 +464,47 @@ CPT is the only type this applies to. BHR-GT, BHR-G and GMW contain no O&M at al
 and GLD is built on O&M and fills `metadata`, `parameter` and `procedure`. Their
 interface documentation (berichtencatalogi) has no list of unused elements.
 BHR-G's 87 tables come from its own XSD's repeatable elements.
+
+**Field definitions come from the XSD.** BRO generates its XSDs from its UML
+information model with Imvertor, which writes each element's definition into its
+`xs:documentation` as "Definition: … Explanation: …". The IR carries the
+definition as `description` and the explanation as `bro:explanation`, in Dutch as
+BRO writes them. Only the element's own annotation is used; a type's annotation
+describes the type (GML's "This property type is not provided directly by GML"),
+not the field. Coverage is BRO's: BHR-G 850 of 939 fields, BHR-GT 225 of 553, GLD
+16 of 84, GMW 3 of 129, CPT none (cptcommon and dscpt have no annotations).
+
+**BRO issues one schema version per type, and BHR-G was behind.** BRO's public
+API returns every registration in the current version, older ones converted:
+CPT000000061388 comes back as CPT 1.1, and the endpoint of an older BHR-G version
+does not exist. Older versions only occur in files saved earlier, so one IR per
+type, built from the version BRO issues, is enough. BHR-G release 3.2.0 moved its
+namespaces from `.../dsbhrg/3.1` and `.../brocommon/3.0` to major-only `.../3`,
+so minor versions now change within one namespace. The BHR-G IR was built from
+3.1; it is now built from `dsbhrg/3`. Against 3.1 it adds 13 fields (`uuCode`,
+`soilNameBerendsenStouthamer`, `geologicalSoilNameInterpreted`,
+`gravelContentClassTo50`, `sandMedianClass50to2000`, the last four at each soil
+level), makes 31 fields nillable (depths such as `boredInterval[].beginDepth`)
+and rewords 135 explanations; it removes nothing. Both BHR-G fixtures, one in the
+3.1 and one in the `/3` namespace, read the same as before with the new IR. To
+build from `/3`, the emitter now binds its prefixes to the namespaces the loaded
+XSDs declare (`adaptNamespacesToDocument`), not to the library's constants. The
+library's own BHR-G schema is still generated from 3.1.
+
+The IR records the release it was built from in `bro:source.version` (the XSD's
+`version` attribute, `3.2.0`), since a major-only namespace no longer shows it.
+`refcodes.ts` takes each type's codelists in the newest version at or below that
+release, so codelists follow the IR instead of a table of their own. For BHR-G
+that moved 114 codelists from 3.1 to 3.2, adding 15 codes in 6 of them (such as
+`fysischGeografischStandaardArchief` and `UU_LLG_BerendsenStouthamer2001`) and
+changing none. `check-versions.ts` compares each IR's release with the newest one
+on schema.broservices.nl and exits 1 when an IR is behind; the directory of
+BHR-GT 2.0 holds a schema with release 1.99.1.
+
+Both readers now read numbers by the same rule: the TS leaves `number`,
+`integer`, `measure` and `quantity` and the GML coordinates in `spike/decoders.ts`
+take only text that is wholly a number, as Python does, instead of the longest
+numeric prefix (`parseFloat`). The output of all 29 fixtures is unchanged.
 
 ## Comparison
 

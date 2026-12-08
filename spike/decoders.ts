@@ -3,8 +3,17 @@
  * replaces the hand-written CPT measurement and dissipation producers in
  * src/schemas/cpt-curation.ts; every other language would implement the same spec.
  */
-import { custom, type CustomProducer, type MeasureProducer, type NodeLens, type Presence } from "../src/core/producer.js";
-import { parseDate, parseFloat } from "../src/decoders/type-decoders.js";
+import {
+  custom,
+  scalar,
+  type CustomProducer,
+  type Measure,
+  type MeasureProducer,
+  type NodeLens,
+  type Presence,
+  type ScalarProducer,
+} from "../src/core/producer.js";
+import { parseDate } from "../src/decoders/type-decoders.js";
 import type { Location } from "../src/types/index.js";
 import { col, decodeColumns, type ColumnParser, type ColumnSpec } from "../src/core/columns.js";
 
@@ -28,12 +37,98 @@ export interface ColumnsDecoderSpec {
   sortBy?: string;
 }
 
+type WarnSink = (message: string) => void;
+
+/** The `xs:decimal`/`xs:double` and `xs:integer` lexical forms. */
+const DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+const INTEGER = /^[+-]?\d+$/;
+
+/** A number only when the whole text is one (`12abc` is not 12). */
+function toNumber(text: string, form: RegExp): number | null {
+  const t = text.trim();
+  return form.test(t) ? Number(t) : null;
+}
+
+/**
+ * A number leaf's decoder (READER.md, Numbers): empty text, the sentinel −999999
+ * and `NaN` are `null`; other text that is not wholly a number warns and is `null`.
+ */
+function numberDecoder(form: RegExp, kind: "float" | "integer") {
+  return (raw: string | null, warn?: WarnSink): number | null => {
+    if (raw === null || raw.trim() === "" || raw === "-999999" || raw.trim().toLowerCase() === "nan") return null;
+    const n = toNumber(raw, form);
+    if (n === null) (warn ?? console.warn)(`Failed to parse ${kind} value: "${raw}"`);
+    return n;
+  };
+}
+
+const readFloat = numberDecoder(DECIMAL, "float");
+const readInteger = numberDecoder(INTEGER, "integer");
+
+/** Decimal number (`number | null`). */
+export function number<P extends Presence = "optional">(
+  at?: string,
+  opts: { presence?: P } = {},
+): ScalarProducer<number | null, P> {
+  return scalar<number | null, P>({ decode: readFloat, ...(at !== undefined ? { at } : {}), ...opts });
+}
+
+/** Integer (`number | null`). */
+export function integer<P extends Presence = "optional">(
+  at?: string,
+  opts: { presence?: P } = {},
+): ScalarProducer<number | null, P> {
+  return scalar<number | null, P>({ decode: readInteger, ...(at !== undefined ? { at } : {}), ...opts });
+}
+
+/** `{ value, uom }`; a number without a `uom` warns and is `null`. */
+export function measure<P extends Presence = "optional">(
+  at?: string,
+  opts: { presence?: P } = {},
+): MeasureProducer<Measure | null, P> {
+  return {
+    kind: "measure",
+    decode: (text, uom, warn) => {
+      const value = readFloat(text, warn);
+      if (value === null) return null;
+      if (uom === null) {
+        warn?.(`Measured value "${text}" has no uom attribute`);
+        return null;
+      }
+      return { value, uom };
+    },
+    ...(at !== undefined ? { at } : {}),
+    ...opts,
+  };
+}
+
 const CELL: Record<CellType, ColumnParser<unknown>> = {
-  number: col.num,
-  integer: col.int,
+  number: (raw) => toNumber(raw, DECIMAL),
+  integer: (raw) => toNumber(raw, INTEGER),
   string: col.str,
   boolean: col.bool,
 };
+
+/**
+ * A cell is nil when its text is one of the column's nil values, or, in a numeric
+ * column, a number equal to one.
+ */
+function isNil(raw: string, type: CellType, nils: Array<string>): boolean {
+  const text = raw.trim();
+  if (nils.includes(text)) return true;
+  if (type !== "number" && type !== "integer") return false;
+  const n = toNumber(text, DECIMAL);
+  return n !== null && nils.some((v) => toNumber(v, DECIMAL) === n);
+}
+
+function cellParser(type: CellType, nils: Array<string>, decimal: string): ColumnParser<unknown> {
+  const parse = CELL[type];
+  const numeric = type === "number" || type === "integer";
+  return (raw) => {
+    const cell = decimal !== "." && numeric ? raw.replaceAll(decimal, ".") : raw;
+    return isNil(cell, type, nils) ? null : parse(cell);
+  };
+}
 
 /**
  * A separator from its attribute, else the default. A whitespace separator (BHR-GT
@@ -55,14 +150,7 @@ function columnSpec(
   spec: ColumnsDecoderSpec,
   decimal: string,
 ): Array<ColumnSpec | null> {
-  const numeric = (type: CellType) => type === "number" || type === "integer";
-  const cells = spec.columns.map((c) => ({
-    name: c.name,
-    parse:
-      decimal !== "." && numeric(c.type)
-        ? (raw: string) => CELL[c.type](raw.replaceAll(decimal, "."))
-        : CELL[c.type],
-  }));
+  const cells = spec.columns.map((c) => ({ name: c.name, parse: cellParser(c.type, c.nil ?? [], decimal) }));
   const flags = spec.flags;
   if (!flags) return cells;
   // A flag names its column; one that is not `includeWhen` leaves its position out.
@@ -129,7 +217,7 @@ export function quantity<const U extends string, P extends Presence = "optional"
   return {
     kind: "measure",
     decode: (text, uom, warn) => {
-      const value = parseFloat(text, warn);
+      const value = readFloat(text, warn);
       if (value === null) return null;
       if (uom !== unit) {
         warn?.(`Expected unit "${unit}" but found ${uom === null ? "none" : `"${uom}"`} for value "${text}"`);
@@ -165,8 +253,8 @@ export function gmlLocation(at: string): CustomProducer<Location | null> {
       const epsgMatch = /EPSG::?(\d+)/i.exec(srsName);
       const epsg = epsgMatch?.[1] ? `EPSG:${epsgMatch[1]}` : srsName;
 
-      const [first, second] = (lens.textAt(".//gml:pos") ?? "").split(/\s+/).map(Number);
-      if (first === undefined || second === undefined || isNaN(first) || isNaN(second)) return null;
+      const [first, second] = (lens.textAt(".//gml:pos") ?? "").split(/\s+/).map((t) => toNumber(t, DECIMAL));
+      if (first == null || second == null) return null;
       return LATITUDE_FIRST.has(epsg)
         ? { x: second, y: first, epsg }
         : { x: first, y: second, epsg };

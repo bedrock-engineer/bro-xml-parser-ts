@@ -38,7 +38,7 @@ export const TARGETS: Record<string, Target> = {
   },
   bhrg: {
     key: "bhrg",
-    xsd: `https://${SCHEMA_HOST}/xsd/dsbhrg/3.1/dsbhr-g-messages.xsd`,
+    xsd: `https://${SCHEMA_HOST}/xsd/dsbhrg/3/dsbhr-g-messages.xsd`,
     fixtures: ["bhr-g"],
     producerConst: "BHRG_PRODUCER",
   },

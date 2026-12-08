@@ -97,11 +97,16 @@ const DECODER = {
 
 /** Keyword → meta-schema for its value. */
 export const BRO_KEYWORDS: Record<string, object> = {
-  /** Root: which XSD and registration object this IR was generated from. */
+  /** The explanation that follows the definition in the XSD documentation. */
+  "bro:explanation": { type: "string" },
+  /**
+   * Root: which XSD and registration object this IR was generated from, and the
+   * XSD's release (its `version` attribute), which picks the codelist versions.
+   */
   "bro:source": {
     type: "object",
-    required: ["xsd", "registrationObject"],
-    properties: { xsd: { type: "string" }, registrationObject: { type: "string" } },
+    required: ["xsd", "version", "registrationObject"],
+    properties: { xsd: { type: "string" }, version: { type: "string" }, registrationObject: { type: "string" } },
     additionalProperties: false,
   },
   /** Root: prefix → namespace URI for every XPath in the IR. */

@@ -16,7 +16,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import { DOMParser } from "@xmldom/xmldom";
-import { BRO_NAMESPACES } from "../../src/namespaces.js";
+import { BRO_NAMESPACES, namespaceFamily } from "../../src/namespaces.js";
 
 const XSD_NS = "http://www.w3.org/2001/XMLSchema";
 export const SCHEMA_HOST = "schema.broservices.nl";
@@ -31,9 +31,15 @@ for (const [prefix, uri] of Object.entries(BRO_NAMESPACES)) {
   if (!URI_TO_PREFIX.has(uri)) URI_TO_PREFIX.set(uri, prefix);
 }
 
+/** Our canonical prefix for each namespace family (`.../dsbhrg/3` and `/3.1` share one). */
+const FAMILY_TO_PREFIX = new Map<string, string>();
+for (const [uri, prefix] of URI_TO_PREFIX) {
+  if (!FAMILY_TO_PREFIX.has(namespaceFamily(uri))) FAMILY_TO_PREFIX.set(namespaceFamily(uri), prefix);
+}
+
 /** Derive a stable prefix for a BRO namespace URI we don't have a canonical one for. */
 function prefixForUri(uri: string): string {
-  const known = URI_TO_PREFIX.get(uri);
+  const known = URI_TO_PREFIX.get(uri) ?? FAMILY_TO_PREFIX.get(namespaceFamily(uri));
   if (known) return known;
   // http://www.broservices.nl/xsd/sfrcommon/2.0 -> "sfrcommon"
   const m = uri.match(/\/xsd\/([^/]+)\//);
@@ -101,6 +107,16 @@ export async function fetchText(url: string): Promise<string> {
 
 /** All loaded schema docs, keyed by absolute URL. */
 const loadedDocs = new Map<string, LoadedDoc>();
+
+/** The `version` attribute on a loaded schema's root (`3.2.0`), if it has one. */
+export function schemaVersion(url: string): string | undefined {
+  return loadedDocs.get(url)?.doc.documentElement?.getAttribute("version") || undefined;
+}
+
+/** The target namespaces of every loaded schema. */
+export function loadedNamespaces(): Array<string> {
+  return [...new Set([...loadedDocs.values()].map((d) => d.targetNamespace).filter(Boolean))];
+}
 
 /** Global registries keyed by `${uri}::${localName}`. */
 const complexTypes = new Map<string, Element>();
@@ -589,6 +605,8 @@ export interface TreeNode {
   nillable?: boolean;
   /** `true` when maxOccurs > 1 — the field is an array. */
   array: boolean;
+  /** The `xs:documentation` of the element declaration. */
+  documentation?: string;
   kind: "object" | "leaf";
   /** leaf: xsd base type local name (`date`/`decimal`/`boolean`/…). */
   baseType?: string;
@@ -621,6 +639,17 @@ interface ResolvedElement {
   effInline: Element | null;
   /** GML property/object wrapper element, if the type is a property-type wrapper. */
   wrapper?: string;
+  documentation?: string;
+}
+
+/** The text of a declaration's `xs:annotation/xs:documentation`, trimmed. */
+function documentationOf(decl: Element | null | undefined): string | undefined {
+  if (!decl) return undefined;
+  const texts = directChildElements(decl, "annotation")
+    .flatMap((a) => directChildElements(a, "documentation"))
+    .map((d) => d.textContent?.trim() ?? "")
+    .filter(Boolean);
+  return texts.length ? texts.join("\n") : undefined;
 }
 
 function resolveElement(el: Element): ResolvedElement | null {
@@ -632,6 +661,7 @@ function resolveElement(el: Element): ResolvedElement | null {
   let nillable = el.getAttribute("nillable") === "true";
   let inlineType: Element | null =
     directChildElements(el, "complexType")[0] ?? directChildElements(el, "simpleType")[0] ?? null;
+  let documentation = documentationOf(el);
 
   if (ref && !name) {
     const q = resolveQName(ref, ownerUrl);
@@ -641,6 +671,7 @@ function resolveElement(el: Element): ResolvedElement | null {
         name = globalEl.getAttribute("name");
         typeAttr = globalEl.getAttribute("type");
         nillable = globalEl.getAttribute("nillable") === "true";
+        documentation ??= documentationOf(globalEl);
         elemNs = q.uri;
         ownerUrl = docUrlOf(globalEl);
         inlineType =
@@ -698,6 +729,7 @@ function resolveElement(el: Element): ResolvedElement | null {
     typeQ,
     effInline,
     ...(wrapper ? { wrapper } : {}),
+    ...(documentation ? { documentation } : {}),
   };
 }
 
@@ -720,6 +752,7 @@ function elementParticleTree(
     cardinality: r.cardinality,
     ...(r.nillable ? { nillable: true } : {}),
     array: r.array,
+    ...(r.documentation ? { documentation: r.documentation } : {}),
   };
 
   // BRO partial-date fields collapse to a single date leaf (as in the flattener).
