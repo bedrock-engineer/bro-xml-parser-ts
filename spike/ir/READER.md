@@ -10,6 +10,13 @@ output for every fixture.
 All XPaths in the IR are XPath 1.0, relative to the node they are evaluated
 from, and use the prefixes in the root's `bro:namespaces`.
 
+## Format version
+
+The root's `bro:format` is the version of the IR format, `major.minor`. It is not
+BRO's schema release, which is `bro:source.version`. A reader implements one major
+version and refuses an IR with another. A new minor version only adds things a
+reader may ignore, such as new metadata. This document describes format 1.0.
+
 ## Namespaces
 
 The root's `bro:namespaces` maps prefixes to namespace URIs. BRO publishes one

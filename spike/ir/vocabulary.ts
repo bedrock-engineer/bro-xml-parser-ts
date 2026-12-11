@@ -8,6 +8,13 @@
  */
 import type Ajv from "ajv/dist/2020.js";
 
+/**
+ * The version of the IR format itself (not of BRO's schema). A new major means a
+ * reader built for the old one would read an IR wrongly; a new minor only adds
+ * what a reader may ignore.
+ */
+export const IR_FORMAT = "1.0";
+
 /** Leaf decoders: text → value. Every runtime implements exactly these. */
 export const DECODES = [
   "text",
@@ -97,6 +104,8 @@ const DECODER = {
 
 /** Keyword → meta-schema for its value. */
 export const BRO_KEYWORDS: Record<string, object> = {
+  /** Root: the IR format version (`major.minor`), see {@link IR_FORMAT}. */
+  "bro:format": { type: "string", pattern: "^\\d+\\.\\d+$" },
   /** The explanation that follows the definition in the XSD documentation. */
   "bro:explanation": { type: "string" },
   /**

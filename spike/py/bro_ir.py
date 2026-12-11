@@ -160,8 +160,13 @@ def namespace_family(uri: str) -> str:
     return re.sub(r"/\d+(?:\.\d+)?$", "", re.sub(r"^https://", "http://", uri))
 
 
+FORMAT = "1.0"  # the IR format this reader implements; see READER.md
+
+
 class Reader:
     def __init__(self, ir: dict):
+        if str(ir.get("bro:format", "")).split(".")[0] != FORMAT.split(".")[0]:
+            raise ValueError(f"IR format {ir.get('bro:format')} is not supported; this reader reads {FORMAT}")
         self.ir = ir
         self.latitude_first = set(ir.get("bro:latitudeFirst", []))
         self.defs = ir.get("$defs", {})

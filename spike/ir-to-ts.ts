@@ -9,7 +9,7 @@
  */
 import * as fs from "fs";
 import * as path from "path";
-import type { Decode } from "./ir/vocabulary.js";
+import { IR_FORMAT, type Decode } from "./ir/vocabulary.js";
 import { SPIKE, targetFromArgv } from "./targets.js";
 
 const target = targetFromArgv();
@@ -20,6 +20,10 @@ type Schema = Record<string, unknown>;
 const ir = JSON.parse(
   fs.readFileSync(path.join(SPIKE, `ir/${target.key}.schema.json`), "utf-8"),
 ) as Schema;
+const major = (v: unknown) => String(v).split(".")[0];
+if (major(ir["bro:format"]) !== major(IR_FORMAT)) {
+  throw new Error(`IR format ${String(ir["bro:format"])} is not supported; this generator reads ${IR_FORMAT}`);
+}
 
 const used = new Set<string>();
 let usesQuantityType = false;
