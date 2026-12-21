@@ -1,10 +1,10 @@
-import { defineConfig, defineProject } from 'vitest/config';
-import { resolve } from 'path';
-import { playwright } from '@vitest/browser-playwright';
+import { defineConfig, defineProject } from "vitest/config";
+import { resolve } from "path";
+import { playwright } from "@vitest/browser-playwright";
 
 const alias = {
-  '@': resolve(__dirname, './src'),
-  '@test': resolve(__dirname, './test'),
+  "@": resolve(__dirname, "./src"),
+  "@test": resolve(__dirname, "./test"),
 };
 
 export default defineConfig({
@@ -18,20 +18,20 @@ export default defineConfig({
       defineProject({
         resolve: { alias },
         test: {
-          name: 'unit',
-          include: ['test/unit/**/*.test.ts'],
-          environment: 'node',
+          name: "unit",
+          include: ["test/unit/**/*.test.ts"],
+          environment: "node",
         },
       }),
 
-      // Node integration tests - test with NodeXMLAdapter
+      // Node integration tests - test with XmldomXMLAdapter
       defineProject({
         resolve: { alias },
         test: {
-          name: 'node',
-          include: ['test/node/**/*.test.ts'],
-          environment: 'node',
-          setupFiles: ['./test/node/setup.ts'],
+          name: "node",
+          include: ["test/node/**/*.test.ts", "test/conformance/**/*.test.ts"],
+          environment: "node",
+          setupFiles: ["./test/node/setup.ts"],
         },
       }),
 
@@ -39,15 +39,15 @@ export default defineConfig({
       defineProject({
         resolve: { alias },
         test: {
-          name: 'browser',
-          include: ['test/browser/**/*.test.ts'],
+          name: "browser",
+          include: ["test/browser/**/*.test.ts"],
           browser: {
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{ browser: 'chromium' }],
+            instances: [{ browser: "chromium" }],
           },
-          setupFiles: ['./test/browser/setup.ts'],
+          setupFiles: ["./test/browser/setup.ts"],
         },
       }),
     ],

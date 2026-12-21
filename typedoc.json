@@ -1,6 +1,8 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "entryPoints": ["src/index.ts"],
+  "entryPoints": [
+    "src/index.ts"
+  ],
   "tsconfig": "tsconfig.json",
   "name": "bro-xml-parser",
   "plugin": [
@@ -15,28 +17,31 @@
   "excludePrivate": true,
   "excludeInternal": true,
   "intentionallyNotExported": [
-    "XMLAdapter",
-    "ScalarProducer",
-    "ObjectProducer",
-    "ArrayProducer",
-    "CustomProducer",
-    "OneOfProducer",
-    "Presence",
-    "BaseMeta",
-    "LeafOpts",
-    "ScalarOpts",
-    "BranchInput",
-    "OneOfOut",
-    "OmitPresenceKeys",
-    "Simplify",
-    "DecodeColumnsOptions"
+    "Inner",
+    "Whole",
+    "Exact",
+    "DataByType",
+    "SchemaNode"
   ],
   "router": "group",
-  "groupOrder": ["General", "CPT", "BHR-GT", "BHR-G", "Resolvers", "*"],
+  "groupOrder": [
+    "General",
+    "CPT",
+    "BHR-GT",
+    "BHR-G",
+    "GMW",
+    "GLD",
+    "*"
+  ],
   "categorizeByGroup": true,
   "defaultCategory": "none",
-  "categoryOrder": ["*", "Lab analysis"],
-  "sort": ["source-order"],
+  "categoryOrder": [
+    "*",
+    "Lab analysis"
+  ],
+  "sort": [
+    "source-order"
+  ],
   "outputFileStrategy": "members",
   "hidePageHeader": true,
   "hideBreadcrumbs": true,

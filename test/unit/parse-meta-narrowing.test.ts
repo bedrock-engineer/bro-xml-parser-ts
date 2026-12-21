@@ -2,15 +2,14 @@ import { describe, it, expectTypeOf } from 'vitest';
 import type { BROData, CPTData, BHRGTData, BHRGData, GMWData, GLDData } from '@/types/index';
 
 /**
- * Type-level gate: each `*Data` carries a top-level `dataType` literal, so a
- * `switch (data.dataType)` narrows the {@link BROData} union. (TypeScript does
- * not narrow on a nested discriminant like `data.meta.dataType`.) Runs under
+ * Type-level gate: each `*Data` carries a top-level `broType` literal, so a
+ * `switch (data.broType)` narrows the {@link BROData} union. Runs under
  * `vitest --typecheck`.
  */
 describe('BROData discrimination', () => {
-  it('narrows the union on the top-level dataType', () => {
+  it('narrows the union on the top-level broType', () => {
     const narrow = (data: BROData) => {
-      switch (data.dataType) {
+      switch (data.broType) {
         case 'CPT':
           expectTypeOf(data).toEqualTypeOf<CPTData>();
           break;

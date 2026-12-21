@@ -1,8 +1,7 @@
 {
   "ignoreDependencies": [
     "playwright",
-    "@xmldom/xmldom",
-    "fontoxpath"
+    "@xmldom/xmldom"
   ],
   "ignoreBinaries": ["tsx"
 ]

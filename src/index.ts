@@ -1,4 +1,4 @@
 /** Default entry point is the browser implementation.
- * For Node.js, use: import { BROParser } from '@bedrock-engineer/bro-xml-parser/node'
+ * Node.js, Workers and Deno resolve to `xmldom.ts` through the export conditions.
  */
 export * from "./browser.js";

@@ -7,7 +7,7 @@
  * field-name guessing to get wrong.
  */
 
-import type { Coded } from "../core/producer.js";
+import type { Coded } from "../object-schema/values.js";
 import { CODES_BY_DOMAIN } from "./codes-by-domain.js";
 
 /**

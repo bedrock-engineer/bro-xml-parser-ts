@@ -1,151 +1,66 @@
 /**
- * Browser entry point for BRO Parser
+ * Browser entry point
  *
- * Uses native browser DOMParser and XPath APIs (zero dependencies).
+ * Reads with the browser's native DOMParser and XPath (no dependencies). The bare
+ * package name resolves here under the `browser` export condition; import
+ * `@bedrock-engineer/bro-xml-parser/browser` to choose it yourself.
  *
  * Usage:
  * ```typescript
- * import { BROParser, XMLAdapter } from '@bedrock-engineer/bro-xml-parser';
+ * import { parseCPT } from '@bedrock-engineer/bro-xml-parser';
  *
- * const parser = new BROParser(new XMLAdapter());
- * const cptData = parser.parseCPT(xmlString);
+ * const cpt = parseCPT(xmlString);
  * ```
  */
 
-export { BROParser } from "./parser.js";
+import { adapter } from "./adapters/browser-adapter.js";
+import { bind, detecting } from "./parser.js";
+import { CPT_SCHEMA } from "./object-schema/generated/cpt.js";
+import { BHRGT_SCHEMA } from "./object-schema/generated/bhrgt.js";
+import { BHRG_SCHEMA } from "./object-schema/generated/bhrg.js";
+import { GMW_SCHEMA } from "./object-schema/generated/gmw.js";
+import { GLD_SCHEMA } from "./object-schema/generated/gld.js";
 
-export { BrowserXMLAdapter as XMLAdapter } from "./adapters/browser-adapter.js";
+export * from "./exports.js";
 
-export type {
-  CPTData,
-  CPTMeasurement,
-  DissipationMeasurement,
-  BHRGTData,
-  BHRGData,
-  GMWData,
-  GLDData,
-  BROData,
-  BROFileType,
-  Location,
-  ParseMeta,
-  Namespaces,
-  QualityRegime,
-} from "./types/index.js";
-export type { RegistrationHistory } from "./types/index.js";
+/**
+ * Parse a BRO-XML document of any BRO type the library reads, detecting its BRO
+ * type from its namespace. It needs the object schemas of all five types.
+ *
+ * @throws {BROParseError} `MISSING_NAMESPACE`, or `UNKNOWN_BRO_TYPE` for a
+ *   namespace of no BRO type the library reads
+ *
+ * @example
+ * ```typescript
+ * const data = parse(xmlString);
+ * switch (data.broType) {
+ *   case 'CPT':
+ *     console.log(data.conePenetrometerSurvey.trajectory.finalDepth);
+ *     break;
+ *   case 'BHR-GT':
+ *   case 'BHR-G':
+ *     console.log(data.boring.finalDepthBoring);
+ *     break;
+ * }
+ * ```
+ */
+export const parse = /*#__PURE__*/ detecting(adapter);
 
-export { BROParseError } from "./types/index.js";
+/** Parse a CPT (cone penetration test). */
+export const parseCPT = /*#__PURE__*/ bind(adapter, CPT_SCHEMA);
 
-export { SUPPORTED_VERSIONS } from "./core/version-detector.js";
-export type { DataType } from "./core/version-detector.js";
+/** Parse a BHR-GT (geotechnical borehole): the borehole, its sample description and its laboratory analysis. */
+export const parseBHRGT = /*#__PURE__*/ bind(adapter, BHRGT_SCHEMA);
 
-export { CPT_PRODUCER } from "./schemas/cpt-schema.js";
-export type { DissipationTest, RemovedLayer } from "./types/index.js";
-export { BORE_PRODUCER } from "./schemas/bore-schema.js";
-export type {
-  BHRGTLayer,
-  BHRGTLayerBase,
-  BHRGTSoilLayer,
-  BHRGTRockLayer,
-  SoilDescription,
-  RockDescription,
-  RockWeatheringDegree,
-  Grainshape,
-  BoredInterval,
-  SampledInterval,
-  SamplerDetails,
-  CoreRecovery,
-  CompletedInterval,
-  PostSedimentaryDiscontinuity,
-  ExcavatedLayer,
-  BoringVelocityMeasurement,
-  NotDescribedInterval,
-  FluidMudLayer,
-} from "./schemas/bore-types.js";
-export type {
-  HeightAtSpecificTime,
-  StressAtSpecificSettlement,
-  VolumeChangeAtSpecificTime,
-  ShearStressAtSpecificStrain,
-  HorizontalDeformationDataPoint,
-  BoreholeSampleAnalysis,
-  InvestigatedInterval,
-  WaterContentDetermination,
-  VolumetricMassDensityDetermination,
-  OrganicMatterContentDetermination,
-  CarbonateContentDetermination,
-  VolumetricMassDensityOfSolidsDetermination,
-  MaximumUndrainedShearStrengthDetermination,
-  ParticleSizeDistributionDetermination,
-  ConsistencyLimitsDetermination,
-  SettlementCharacteristicsDetermination,
-  SettlementDeterminationStep,
-  SaturationStageAtCompression,
-  SaturatedPermeabilityDetermination,
-  ShearStressChangeDuringLoadingDetermination,
-  ConsolidationStepAtHorizontalDeformation,
-  ShearStressChangeDuringHorizontalDeformationDetermination,
-  PlasticityAtSpecificWaterContent,
-  SaturatedPermeabilityAtSpecificDensity,
-  SaturatedPermeabilityAtSpecificLoad,
-  MembraneCorrection,
-  DrainageStripCorrection,
-  SpecimenMadeForLoading,
-  SpecimenMadeForHorizontalDeformation,
-  InvestigatedMaterial,
-  SaturationStageAtLoading,
-  ConsolidationStageAtLoading,
-  LoadStage,
-  ConsolidationStageAtHorizontalDeformation,
-  ShearStageAtHorizontalDeformation,
-} from "./schemas/bhrgt-analysis.js";
-export type {
-  GLDObservation,
-  GLDObservationPoint,
-  GroundwaterMonitoringTubeRef,
-} from "./schemas/gld-types.js";
-export { BHRG_PRODUCER } from "./schemas/bhrg-schema.js";
-export type {
-  BHRGLayer,
-  MunsellColour,
-  SandFraction,
-  SandConstituent,
-  ShellFraction,
-  ShellConstituent,
-  GravelFraction,
-  GravelConstituent,
-  PeatFraction,
-  PeatConstituent,
-  Chunk,
-  FractionDistribution,
-  FineFractionDistributionOrganicSoil,
-  FineFractionDistributionShellySoil,
-  Mottle,
-  ThinStratum,
-  ReportHistory,
-  IntermediateEvent,
-} from "./schemas/bhrg-types.js";
-export { GMW_PRODUCER } from "./schemas/gmw-schema.js";
-export type {
-  MonitoringTube,
-  GeoOhmCable,
-  Electrode,
-  GMWIntermediateEvent,
-} from "./schemas/gmw-types.js";
-export { GLD_PRODUCER } from "./schemas/gld-schema.js";
+/** Parse a BHR-G (geological borehole). */
+export const parseBHRG = /*#__PURE__*/ bind(adapter, BHRG_SCHEMA);
 
-export { BRO_NAMESPACES, KNOWN_BRO_PREFIXES } from "./namespaces.js";
+/** Parse a GMW (groundwater monitoring well). */
+export const parseGMW = /*#__PURE__*/ bind(adapter, GMW_SCHEMA);
 
-export { BRO_SOIL_COLORS, getSoilColor, isValidSoilColor, getSoilColorNames } from "./colors.js";
-
-// The authoring surface for custom schemas (combinators + domain helpers).
-export * as producers from "./producers.js";
-
-// The producer schema types, for authoring and inferring custom schemas.
-export type { Producer, NodeLens, Produced, ProducedFields, Coded, Measure } from "./core/producer.js";
-
-// The typed path-tree selector over a producer schema (see BROParser.parseSelection).
-export { project } from "./core/select.js";
-export type { Leaf, ArraySel, SelectableProducer, ProjectResult } from "./core/select.js";
-
-// Export schema presets for common use cases
-export * as presets from "./schema-presets.js";
+/**
+ * Parse a GLD (groundwater level research). A GLD can be very large (years of
+ * measurements): request a bounded period from the BRO API, or `select` what you
+ * need.
+ */
+export const parseGLD = /*#__PURE__*/ bind(adapter, GLD_SCHEMA);

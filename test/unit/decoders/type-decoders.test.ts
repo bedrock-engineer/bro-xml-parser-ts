@@ -1,64 +1,36 @@
-import { describe, it, expect, vi } from 'vitest';
-import {
-  parseFloat,
-  parseInt,
-  parseBoolean,
-  parseDate,
-} from '@/decoders/type-decoders';
+import { describe, it, expect } from 'vitest';
+import { toFloat, toInt, parseBoolean, parseDate } from '@/decoders/type-decoders';
 
-describe('parseFloat', () => {
-  it('should parse valid float strings', () => {
-    expect(parseFloat('123.45')).toBe(123.45);
-    expect(parseFloat('0.001')).toBe(0.001);
-    expect(parseFloat('-50.5')).toBe(-50.5);
+describe('toFloat', () => {
+  it('reads the lexical form of xs:decimal and xs:double', () => {
+    expect(toFloat('123.45')).toBe(123.45);
+    expect(toFloat('-50.5')).toBe(-50.5);
+    expect(toFloat('+.5')).toBe(0.5);
+    expect(toFloat('1.')).toBe(1);
+    expect(toFloat('1e-3')).toBe(0.001);
+    expect(toFloat(' 7.4 ')).toBe(7.4);
   });
 
-  it('should handle null sentinel value', () => {
-    expect(parseFloat('-999999')).toBeNull();
+  it('is null for text that is not wholly a number', () => {
+    expect(toFloat('12abc')).toBeNull();
+    expect(toFloat('')).toBeNull();
+    expect(toFloat('not a number')).toBeNull();
+    // xs:double allows them, but BRO does not say what they mean outside a CSV block.
+    expect(toFloat('NaN')).toBeNull();
+    expect(toFloat('INF')).toBeNull();
   });
 
-  it('should handle null/empty inputs', () => {
-    expect(parseFloat(null)).toBeNull();
-    expect(parseFloat('')).toBeNull();
-    expect(parseFloat('  ')).toBeNull();
-  });
-
-  it('should handle invalid values', () => {
-    expect(parseFloat('not a number')).toBeNull();
-    expect(parseFloat('NaN')).toBeNull();
-  });
-
-  it('should treat the "NaN" missing-value marker as null without warning', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      expect(parseFloat('NaN')).toBeNull();
-      expect(parseFloat(' nan ')).toBeNull();
-      expect(parseInt('NaN')).toBeNull();
-      expect(warn).not.toHaveBeenCalled();
-
-      // genuine garbage should still warn
-      expect(parseFloat('not a number')).toBeNull();
-      expect(warn).toHaveBeenCalled();
-    } finally {
-      warn.mockRestore();
-    }
+  it('reads the -999999 sentinel as the number it is: only CSV columns name nil values', () => {
+    expect(toFloat('-999999')).toBe(-999999);
   });
 });
 
-describe('parseInt', () => {
-  it('should parse valid integer strings', () => {
-    expect(parseInt('123')).toBe(123);
-    expect(parseInt('0')).toBe(0);
-    expect(parseInt('-50')).toBe(-50);
-  });
-
-  it('should handle null sentinel value', () => {
-    expect(parseInt('-999999')).toBeNull();
-  });
-
-  it('should handle null/empty inputs', () => {
-    expect(parseInt(null)).toBeNull();
-    expect(parseInt('')).toBeNull();
+describe('toInt', () => {
+  it('reads integers only', () => {
+    expect(toInt('42')).toBe(42);
+    expect(toInt('-7')).toBe(-7);
+    expect(toInt('4.0')).toBeNull();
+    expect(toInt('4x')).toBeNull();
   });
 });
 

@@ -9,9 +9,14 @@
   "exports": {
     ".": {
       "workerd": {
-        "types": "./dist/workers.d.ts",
-        "import": "./dist/workers.js",
-        "default": "./dist/workers.js"
+        "types": "./dist/xmldom.d.ts",
+        "import": "./dist/xmldom.js",
+        "default": "./dist/xmldom.js"
+      },
+      "deno": {
+        "types": "./dist/xmldom.d.ts",
+        "import": "./dist/xmldom.js",
+        "default": "./dist/xmldom.js"
       },
       "browser": {
         "types": "./dist/browser.d.ts",
@@ -19,9 +24,9 @@
         "default": "./dist/browser.js"
       },
       "node": {
-        "types": "./dist/node.d.ts",
-        "import": "./dist/node.js",
-        "default": "./dist/node.js"
+        "types": "./dist/xmldom.d.ts",
+        "import": "./dist/xmldom.js",
+        "default": "./dist/xmldom.js"
       },
       "default": {
         "types": "./dist/index.d.ts",
@@ -34,20 +39,20 @@
       "import": "./dist/browser.js",
       "default": "./dist/browser.js"
     },
-    "./node": {
-      "types": "./dist/node.d.ts",
-      "import": "./dist/node.js",
-      "default": "./dist/node.js"
-    },
-    "./workers": {
-      "types": "./dist/workers.d.ts",
-      "import": "./dist/workers.js",
-      "default": "./dist/workers.js"
+    "./xmldom": {
+      "types": "./dist/xmldom.d.ts",
+      "import": "./dist/xmldom.js",
+      "default": "./dist/xmldom.js"
     },
     "./reference-codes": {
       "types": "./dist/reference-codes-entry.d.ts",
       "import": "./dist/reference-codes-entry.js",
       "default": "./dist/reference-codes-entry.js"
+    },
+    "./colors": {
+      "types": "./dist/colors.d.ts",
+      "import": "./dist/colors.js",
+      "default": "./dist/colors.js"
     }
   },
   "sideEffects": false,
@@ -77,8 +82,8 @@
     "docs:sync": "node scripts/sync-docs.mjs",
     "docs": "npm run docs:api && npm run docs:sync",
     "codegen:reference-codes": "npx tsx scripts/codegen-reference-codes.ts",
-    "codegen:schema": "npx tsx scripts/codegen-schema.ts",
-    "check:xsd-coverage": "npx tsx scripts/check-xsd-coverage.ts"
+    "sync:object-schemas": "npx tsx scripts/sync-object-schemas.ts",
+    "codegen:object-types": "npx tsx scripts/codegen-object-types.ts"
   },
   "keywords": [
     "bro",
@@ -112,7 +117,6 @@
     "@xmldom/xmldom": "^0.9.10",
     "ajv": "^8.20.0",
     "eslint": "^10.6.0",
-    "fontoxpath": "^3.34.0",
     "knip": "^6.25.0",
     "playwright": "^1.61.1",
     "prettier": "^3.9.5",
@@ -127,7 +131,6 @@
   },
   "peerDependencies": {
     "@xmldom/xmldom": "^0.9.10",
-    "fontoxpath": "^3.34.0",
     "xpath": "^0.0.35"
   },
   "peerDependenciesMeta": {
@@ -135,9 +138,6 @@
       "optional": true
     },
     "xpath": {
-      "optional": true
-    },
-    "fontoxpath": {
       "optional": true
     }
   },

@@ -1,73 +1,7 @@
 /**
- * Type decoder functions for converting XML values to JavaScript types
+ * The readers of an object schema's leaf values: text into booleans, dates and
+ * numbers, by the rules of bedrock-parsers' `docs/bro-xml/bro-keywords.md`.
  */
-
-import { SENTINEL } from "./constants.js";
-
-/**
- * BRO uses two different missing-value conventions depending on the record
- * type: CPT measurement CSVs use the -999999 sentinel, while the BHR-GT-BMA lab
- * value tables (settlement/consolidation time-series) use the literal "NaN".
- * The latter should resolve to null rather than being warned about as a parse
- * error.
- */
-function isMissingNumber(value: string): boolean {
-  return value.trim().toLowerCase() === "nan";
-}
-
-/**
- * A sink for non-fatal decode messages. The {@link SchemaParser} passes one that
- * appends to `meta.warnings`; when omitted (direct callers) messages go to
- * `console.warn`, preserving the previous behaviour.
- */
-type WarnSink = (message: string) => void;
-
-function warnVia(warn: WarnSink | undefined, message: string): void {
-  (warn ?? console.warn)(message);
-}
-
-/**
- * Parse float, handle null values and -999999 sentinel
- */
-export function parseFloat(value: string | null | undefined, warn?: WarnSink): number | null {
-  // BRO encodes a missing numeric value as an empty string, the -999999
-  // sentinel, or the literal "NaN" (common in embedded measurement CSVs).
-  if (!value || value.trim() === "" || value === String(SENTINEL) || isMissingNumber(value)) {
-    return null;
-  }
-
-  try {
-    const num = Number.parseFloat(value);
-    if (isNaN(num)) {
-      warnVia(warn, `Failed to parse float value: "${value}"`);
-      return null;
-    }
-    return num;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    warnVia(warn, `Failed to parse float value: "${value}" - ${message}`);
-    return null;
-  }
-}
-
-export function parseInt(value: string | null | undefined, warn?: WarnSink): number | null {
-  if (!value || value.trim() === "" || value === String(SENTINEL) || isMissingNumber(value)) {
-    return null;
-  }
-
-  try {
-    const num = Number.parseInt(value, 10);
-    if (isNaN(num)) {
-      warnVia(warn, `Failed to parse integer value: "${value}"`);
-      return null;
-    }
-    return num;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    warnVia(warn, `Failed to parse integer value: "${value}" - ${message}`);
-    return null;
-  }
-}
 
 export function parseBoolean(value: string | null | undefined): boolean | null {
   if (!value) {
@@ -139,4 +73,20 @@ export function parseDate(value: string | null | undefined): string | null {
   }
 
   return null;
+}
+
+/** The lexical form of `xs:decimal` and `xs:double`, without `NaN` and `INF`. */
+const DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+const INTEGER = /^[+-]?\d+$/;
+
+/** The text as a number, or `null` when it is not wholly one: `12abc` is not 12. */
+export function toFloat(text: string): number | null {
+  const trimmed = text.trim();
+  return DECIMAL.test(trimmed) ? Number(trimmed) : null;
+}
+
+/** The text as an integer, or `null` when it is not wholly one. */
+export function toInt(text: string): number | null {
+  const trimmed = text.trim();
+  return INTEGER.test(trimmed) ? Number(trimmed) : null;
 }

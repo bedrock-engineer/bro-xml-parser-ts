@@ -4,7 +4,7 @@
 
 TypeScript parser library for Dutch [Basisregistratie Ondergrond](https://basisregistratieondergrond.nl/) (BRO) XML data, focussing on geotechnical and geological data.
 
-The [BRO contains many registration object types](https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/). This library currently only covers five:
+The [BRO contains many BRO types](https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/). This library currently only covers five:
 
 1. **CPT** (Cone Penetration Test)
 2. **BHR-GT** (Geotechnical Borehole)
@@ -12,7 +12,7 @@ The [BRO contains many registration object types](https://basisregistratieonderg
 4. **GMW** (Groundwater Monitoring Well) 
 5. **GLD** (Groundwater Level)
 
-Support for more registration object types is desired but not our curent focus. PRs are welcome.
+Support for more BRO types is desired but not our curent focus. PRs are welcome.
 
 **Live demo:** [bro.bedrock.engineer](https://bro.bedrock.engineer/) ([source](https://github.com/bedrock-engineer/bro-xml-app))
 
@@ -31,13 +31,7 @@ No dependencies in the browser.
 npm install @bedrock-engineer/bro-xml-parser
 ```
 
-For use in node.js, you need to install two extra dependencies.
-
-```
-npm install @xmldom/xmldom fontoxpath
-```
-
-For edge runtimes (Cloudflare Workers), install these two instead:
+On Node.js, Cloudflare Workers and Deno, install two extra dependencies:
 
 ```
 npm install @xmldom/xmldom xpath
@@ -45,103 +39,109 @@ npm install @xmldom/xmldom xpath
 
 ## Usage
 
-**Browser** (zero dependencies):
-
 ```typescript
-import { BROParser, XMLAdapter } from "@bedrock-engineer/bro-xml-parser";
+import { parse, parseCPT, parseBHRGT } from "@bedrock-engineer/bro-xml-parser";
 
-const parser = new BROParser(new XMLAdapter());
-const cpt = parser.parseCPT(xmlText);
+// Any BRO type, detected from the document's namespace
+const data = parse(xmlText);
+console.log(data.broType); // "CPT" | "BHR-GT" | "BHR-G" | "GMW" | "GLD"
+
+// Or one BRO type: parseCPT, parseBHRGT, parseBHRG, parseGMW, parseGLD
+const cpt = parseCPT(xmlText);
+const borehole = parseBHRGT(xmlText);
 ```
 
-**Node.js** (requires peer deps):
+The same import works everywhere. In a browser the parser reads with the native
+DOM; on Node.js, Cloudflare Workers and Deno it reads with `@xmldom/xmldom` and
+`xpath`, which you install there. The package's export conditions make that
+choice (`workerd`, `deno` and `node` before `browser`), so nothing is configured.
+To choose yourself, import `@bedrock-engineer/bro-xml-parser/browser` or `/xmldom`:
+a Web Worker, for one, is built with the `browser` condition but has no
+`DOMParser`, so it needs `/xmldom`.
 
-```typescript
-import { BROParser, XMLAdapter } from "@bedrock-engineer/bro-xml-parser/node";
+### Where the types come from
 
-const parser = new BROParser(new XMLAdapter());
-
-// Auto-detect file type
-const data = parser.parse(xmlText);
-console.log(data.meta.dataType); // 'CPT' | 'BHR-GT' | 'BHR-G'
-
-// Or parse specific types
-const cpt = parser.parseCPT(xmlText);
-const bhr_gt = parser.parseBHRGT(xmlText);
-const bhr_g = parser.parseBHRG(xmlText);
-```
-
-**Edge runtimes** (Cloudflare Workers, Deno; requires `@xmldom/xmldom` and `xpath`):
-
-```typescript
-import { BROParser, XMLAdapter } from "@bedrock-engineer/bro-xml-parser/workers";
-
-const parser = new BROParser(new XMLAdapter());
-const data = parser.parse(xmlText);
-```
-
-Unlike the Node entry it avoids fontoxpath, so the whole parser bundles to
-roughly 66 kB gzipped. Bundlers that target Cloudflare (`workerd` export
-condition) resolve this entry automatically from the bare package name.
+Every type is read from the **object schemas** of
+[bedrock-parsers](https://github.com/bedrock-engineer/bedrock-parsers), which it
+generates from BRO's XSDs. Its Python parser follows the same rules, and gives
+the same output. Each type has an interface generated from its schema, named
+after the XSD type: `CPTObject`, `GMWObject`, `BHRGTObject`, `BHRGObject` and
+`GLDObject`, and the ones inside them under `CPT`, `GMW`, `BHRGT`, `BHRG` and `GLD`
+(`CPT.DeliveredLocation`, `GMW.MonitoringTube`, `BHRGT.Layer`, `GLD.MeasureTVP`). Field names are
+BRO's own. A field is `| null` only when BRO allows it to be missing; a file
+without a value BRO requires is refused with a `BROParseError` that names it.
 
 ### Coded values
 
 Fields that carry a BRO code (quality class, soil name, method, …) parse to a
-`Coded` object — the `code` plus the `codeSpace` domain the XML declares — or
-`null` when absent:
+`Coded` object — the `code` plus the `codeSpace` domain the XML declares:
 
 ```typescript
-cpt.qualityClass;
-// { code: "klasse2", codeSpace: "urn:bro:cpt:QualityClass" } | null
-cpt.qualityClass?.code === "klasse2";
+cpt.conePenetrometerSurvey.qualityClass;
+// { code: "klasse2", codeSpace: "urn:bro:cpt:QualityClass" }
 ```
 
 Keeping the `codeSpace` from the instance is what lets [`describe`](#reference-codes)
 resolve the human-readable text without ever guessing the domain.
 
-### Measured values
+### Numbers with a unit
 
-Fields that carry a physical quantity (depths, layer boundaries, diameters,
-lengths, …) parse to a `Measure` object — the numeric `value` plus its `uom`,
-the **unit of measure** the XML declares as an attribute (`uom="m"`,
-`uom="kPa"`, `uom="g/cm3"`, …) — or `null` when absent:
+BRO fixes the unit of most quantities (depths, lengths, diameters, …). Those
+parse to a plain number in that unit, which the doc comment of the field names.
+A value in another unit gives a warning and `null`, so a number is never in
+another unit than its field says:
 
 ```typescript
-cpt.conePenetrometerSurvey?.trajectory?.finalDepth;
-// { value: 25.5, uom: "m" } | null
+cpt.conePenetrometerSurvey.trajectory.finalDepth; // 25.5 (m)
 ```
 
-The unit is provided with the number rather than being silently dropped, so users don't have to assume what a bare number is measured in.
+Where BRO lets the document choose the unit, the field is a `Measure`,
+`{ value, uom }`.
 
-## Custom Schemas
+### Warnings
 
-Extract only the fields you need:
+`meta.warnings` lists what could not be read, and where, such as
+`Number with unit "cm" instead of "m": "35.029" at conePenetrometerSurvey/trajectory/finalDepth`.
+For the types read from an object schema it also lists text in the document that
+the schema does not read.
 
-Build a schema from the `producers` combinators — a map of field name → producer.
-The return type is inferred from the map, so `result.depth` is `Measure | null`,
-`result.location` is `Location | null`, with no casts:
+## Reading only some fields
+
+Pass `select` to read only the fields you need: the rest of the document is
+not read at all, which is much faster for large documents. The mask has the
+shape of the type, so it autocompletes, and a misspelled field is a type error.
+`true` takes a field whole; an object takes some of its fields (of each item,
+for an array):
 
 ```typescript
-import { BROParser, XMLAdapter, producers as p } from "@bedrock-engineer/bro-xml-parser/node";
-
-const parser = new BROParser(new XMLAdapter());
-
-const result = parser.parseCustom(
-  xmlText,
-  {
-    id: p.text("brocom:broId"),
-    depth: p.measure(".//cptcommon:finalDepth"),
-    location: p.gmlLocation("./dscpt:deliveredLocation/cptcommon:location"),
+const cpt = parseCPT(xmlText, {
+  select: {
+    broId: true,
+    deliveredLocation: { location: true },
+    conePenetrometerSurvey: { qualityClass: true, trajectory: { finalDepth: true } },
   },
-  "CPT",
-);
-// { id: "CPT000000099543", depth: { value: 25.5, uom: "m" }, location: { x: 155000, y: 463000, epsg: "28992" }, meta: {…} }
+});
+cpt.conePenetrometerSurvey.trajectory.finalDepth; // number — typed from the selection
 ```
 
-The `producers` namespace carries every building block the library uses internally:
-leaf combinators (`text`, `number`, `integer`, `date`, `boolean`, `code`, `measure`),
-structural combinators (`object`, `array`, `custom`), and the domain
-helpers (`gmlLocation`, `columns` / `col`).
+To keep a mask in a constant, write it with `satisfies Mask<CPTObject>`. To give
+the fields other names or flatten them, map the result in plain TypeScript.
+
+## Only the types you read
+
+Each parse function is its own export, and a bundler keeps only the object schemas
+of those you import; `parse` needs all five, as it detects the BRO type. Gzipped:
+
+| Imported | Browser | Node.js, Workers, Deno (with xmldom and xpath) |
+|---|---|---|
+| `parse` | 24 kB | 72 kB |
+| `parseCPT`, `parseBHRGT` | 15 kB | 62 kB |
+| `parseCPT` | 8 kB | 56 kB |
+
+## Soil colours
+
+The colours BRO uses for soil names are in their own entry point,
+`@bedrock-engineer/bro-xml-parser/colors` (`getSoilColor`, `BRO_SOIL_COLORS`, …).
 
 ## API
 
@@ -151,7 +151,9 @@ helpers (`gmlLocation`, `columns` / `col`).
 | `parseCPT(xml)`                   | `CPTData`   | Parse CPT file             |
 | `parseBHRGT(xml)`                 | `BHRGTData` | Parse BHR-GT file          |
 | `parseBHRG(xml)`                  | `BHRGData`  | Parse BHR-G file           |
-| `parseCustom(xml, fields, type?)` | `T`         | Parse with a producer map  |
+| `parseGMW(xml)`                   | `GMWData`   | Parse GMW file             |
+| `parseGLD(xml)`                   | `GLDData`   | Parse GLD file             |
+| Each `parse*` method with `(xml, { select })` | the selected fields | Parse only some fields |
 
 See [`src/types/index.ts`](./src/types/index.ts) for full type definitions.
 
@@ -174,7 +176,7 @@ from the [BRO reference codes API](https://publiek.broservices.nl/bro/refcodes/v
 ```typescript
 import { describe } from "@bedrock-engineer/bro-xml-parser/reference-codes";
 
-const bore = parser.parseBHRGT(xmlText);
+const bore = parseBHRGT(xmlText);
 
 bore.data.forEach((layer) => {
   const description = describe(layer.geotechnicalSoilName); // domain-correct by construction

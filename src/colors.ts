@@ -22,7 +22,7 @@
  * ```
  */
 
-import type { Coded } from "./core/producer.js";
+import type { Coded } from "./object-schema/values.js";
 
 /**
  * BRO soil color name to hex color mapping
@@ -121,7 +121,10 @@ export function getSoilColor(colour: Coded | null | undefined): string | null;
  * ```
  */
 export function getSoilColor(colour: Coded | null | undefined, defaultColor: string): string;
-export function getSoilColor(colour: Coded | null | undefined, defaultColor?: string): string | null {
+export function getSoilColor(
+  colour: Coded | null | undefined,
+  defaultColor?: string,
+): string | null {
   const normalized = colour?.code.toLowerCase();
   return (normalized ? normalizedColorMap[normalized] : undefined) ?? defaultColor ?? null;
 }

@@ -2,51 +2,26 @@
  * Type definitions for BRO/XML parser
  */
 
-// The public data types are inferred from their Producer schemas — the schema is
-// the single source of truth for both parsing and types (`import type` only, so
-// this reads as an acyclic type-level dependency; erased at runtime).
-import type { Produced } from "../core/producer.js";
-import type { CPT_PRODUCER } from "../schemas/cpt-schema.js";
-import type { BORE_PRODUCER } from "../schemas/bore-schema.js";
-import type { BHRG_PRODUCER } from "../schemas/bhrg-schema.js";
-import type { GMW_PRODUCER } from "../schemas/gmw-schema.js";
-import type { GLD_PRODUCER } from "../schemas/gld-schema.js";
+// The parsed types are the interfaces generated from the object schemas
+// (`import type` only: erased at runtime).
+import type { CPTObject } from "../object-schema/generated/cpt.js";
+import type { GMWObject } from "../object-schema/generated/gmw.js";
+import type { BHRGTObject } from "../object-schema/generated/bhrgt.js";
+import type { BHRGObject } from "../object-schema/generated/bhrg.js";
+import type { GLDObject } from "../object-schema/generated/gld.js";
 
-/**
- * Namespace mapping (prefix -> URI)
- */
-export type Namespaces = Record<string, string>;
-
-/**
- * Metadata about the parsed document
- *
- * Contains schema version information and any warnings
- * encountered during parsing.
- */
-export interface ParseMeta<T extends BROFileType = BROFileType> {
-  /**
-   * Schema version detected in the document (e.g., "1.1", "2.0")
-   */
+/** About the parsed document: its schema version, and what was warned about. */
+export interface ParseMeta {
+  /** The version in the document's namespace, such as `1.1`, or a bare major such as `3`. */
   schemaVersion: string;
 
-  /**
-   * Full namespace URI of the schema
-   */
+  /** The namespace of the document. */
   schemaNamespace: string;
 
   /**
-   * Data type detected. Fixed to its own literal per `*Data` type (e.g.
-   * `CPTData` → `"CPT"`). To narrow a {@link BROData}, switch on the top-level
-   * `data.dataType` (TypeScript does not narrow on a nested discriminant).
-   */
-  dataType: T;
-
-  /**
-   * Warnings encountered during parsing
-   *
-   * Non-fatal issues like:
-   * - Parsing with older/newer minor version than supported
-   * - Optional fields with unexpected formats
+   * What the reader warns about, each with where in the document it is: a value
+   * it could not read (which is then `null`), an element or text the schema does
+   * not read, and a document of another minor version than the schema's.
    */
   warnings: Array<string>;
 }
@@ -55,6 +30,7 @@ export interface ParseMeta<T extends BROFileType = BROFileType> {
  * XML adapter interface for cross-runtime compatibility
  */
 export interface XMLAdapter {
+  /** @throws {BROParseError} `MALFORMED_XML` for text that is not well-formed XML */
   parseXML(xmlText: string): Document;
   evaluateXPath(
     doc: Document | Node,
@@ -69,86 +45,46 @@ export interface XMLAdapter {
 }
 
 /**
- * BRO quality regime
- *
- * IMBRO: Strict regime for new data (all mandatory fields required)
- * IMBRO/A: Relaxed regime for historical/legacy data (allows missing fields)
+ * A parsed BRO entry of type `K`: the object its schema reads (`T`), plus
+ * `broType` and `meta` (parse metadata).
  */
-export type QualityRegime = "IMBRO" | "IMBRO/A";
+export type EntryData<K extends BROType, T> = { broType: K; meta: ParseMeta } & T;
+
+/** A parsed CPT. {@link CPTObject} is generated from bedrock-parsers' CPT object schema. */
+export type CPTData = EntryData<"CPT", CPTObject>;
 
 /**
- * Geographic location with coordinates and EPSG code
+ * A parsed BHR-GT (geotechnical borehole): the borehole, its sample description and
+ * its laboratory analysis. {@link BHRGTObject} is generated from its object schema.
  */
-export interface Location {
-  x: number;
-  y: number;
-  epsg: string;
-}
+export type BHRGTData = EntryData<"BHR-GT", BHRGTObject>;
+
+/** The BRO registration history; the `brocom:*` block is the same in every registration type. */
+export type RegistrationHistory = BHRGTObject["registrationHistory"];
+
+/** A parsed BHR-G (geological borehole). {@link BHRGObject} is generated from its object schema. */
+export type BHRGData = EntryData<"BHR-G", BHRGObject>;
 
 /**
- * Complete CPT data (metadata + measurements).
- *
- * Inferred from `CPT_PRODUCER`; `meta` (parse metadata) and the optional
- * user-set `alias` are the only fields not produced from the XML.
+ * A parsed GMW (groundwater monitoring well). {@link GMWObject} is generated from its
+ * object schema.
  */
-export type CPTData = { dataType: "CPT"; meta: ParseMeta<"CPT">; alias?: string } & Produced<
-  typeof CPT_PRODUCER
->;
-
-/** One dissipation test (pore-pressure decay). @internal */
-export type { DissipationTest } from "../schemas/cpt-curation.js";
-/** CPT measurement rows, derived from their column lists. @internal */
-export type { CPTMeasurement, DissipationMeasurement } from "../schemas/cpt-curation.js";
-/** A layer removed before the CPT. Derived from the generated CPT schema. @internal */
-export type RemovedLayer = NonNullable<
-  Produced<typeof CPT_PRODUCER>["additionalInvestigation"]
->["removedLayer"][number];
+export type GMWData = EntryData<"GMW", GMWObject>;
 
 /**
- * Complete Bore data (metadata + layers).
- *
- * Represents BHR-GT-BMB (Boormonsterbeschrijving — visual/textural description);
- * laboratory analysis (BHR-GT-BMA) is the optional `analysis` field.
- *
- * Inferred from `BORE_PRODUCER`; `meta` (parse metadata) and the optional
- * user-set `alias` are the only fields not produced from the XML.
+ * A parsed GLD (groundwater level research). {@link GLDObject} is generated from its
+ * object schema.
  */
-export type BHRGTData = { dataType: "BHR-GT"; meta: ParseMeta<"BHR-GT">; alias?: string } & Produced<
-  typeof BORE_PRODUCER
->;
+export type GLDData = EntryData<"GLD", GLDObject>;
+
+/** The BRO types the library reads. */
+export type BROType = "CPT" | "BHR-GT" | "BHR-G" | "GMW" | "GLD";
 
 /**
- * The BRO registration history, shared by every registration type. The
- * `brocom:*` history block is identical across schemas, so it is derived from one
- * of them ({@link BORE_PRODUCER}).
+ * Maps each {@link BROType} to its parsed `*Data` type. The single source of
+ * truth for the type↔data correspondence: {@link BROData} derives from it.
  */
-export type RegistrationHistory = NonNullable<
-  Produced<typeof BORE_PRODUCER>["registrationHistory"]
->;
-
-/**
- * Complete BHR-G (Geological Borehole) data (metadata + layers).
- *
- * Inferred from `BHRG_PRODUCER`; `meta` (parse metadata) and the optional
- * user-set `alias` are the only fields not produced from the XML.
- */
-export type BHRGData = { dataType: "BHR-G"; meta: ParseMeta<"BHR-G">; alias?: string } & Produced<
-  typeof BHRG_PRODUCER
->;
-
-/**
- * BRO file type identifier — the single canonical union of registration types.
- * `DataType` (in {@link ../core/version-detector}) is an alias of this.
- */
-export type BROFileType = "CPT" | "BHR-GT" | "BHR-G" | "GMW" | "GLD";
-
-/**
- * Maps each {@link BROFileType} to its parsed `*Data` type. The single source of
- * truth for the type↔data correspondence: {@link BROData} derives from it, and
- * `BROParser`'s producer map is type-checked against it so a producer can never be
- * filed under the wrong key.
- */
-export interface DataByType {
+interface DataByType {
   CPT: CPTData;
   "BHR-GT": BHRGTData;
   "BHR-G": BHRGData;
@@ -157,56 +93,56 @@ export interface DataByType {
 }
 
 /**
- * Union type for all BRO data types, derived from {@link DataByType}.
+ * Union type for all BRO data types.
  *
- * Discriminated on the top-level `dataType` field:
+ * Discriminated on the top-level `broType` field:
  * ```typescript
  * const data = parser.parse(xmlText);
- * if (data.dataType === 'CPT') {
+ * if (data.broType === 'CPT') {
  *   // data is narrowed to CPTData
  * }
  * ```
  */
-export type BROData = DataByType[BROFileType];
-
-// ===========================================================================
-// GLD (Grondwaterstandonderzoek / groundwater level research, dsgld/1.0)
-// ===========================================================================
+export type BROData = DataByType[BROType];
 
 /**
- * Complete GLD (groundwater level research) data.
+ * What is wrong with a document that {@link BROParseError} refuses:
  *
- * Inferred from `GLD_PRODUCER`; `meta` (parse metadata) and the optional
- * user-set `alias` are the only fields not produced from the XML.
+ * - `MALFORMED_XML`: it is not well-formed XML (`details.line`, `details.column`
+ *   where the parser gives them).
+ * - `MISSING_NAMESPACE`: its root element has no namespace.
+ * - `UNKNOWN_BRO_TYPE`: `parse` knows no BRO type of its namespace (`details.namespace`).
+ * - `WRONG_BRO_TYPE`: it is not of the BRO type that was asked for
+ *   (`details.expected`, `details.namespace`).
+ * - `INCOMPATIBLE_VERSION`: it is of another major version than the library reads
+ *   (`details.detectedVersion`, `details.supportedVersion`).
+ * - `MISSING_ROOT`: it has no dispatch document.
+ * - `NOT_THE_REGISTRATION_OBJECT`: its dispatch document holds another object
+ *   than the type's registration objects (`details.found`, `details.expected`).
+ * - `MISSING_REQUIRED_FIELD`: it lacks a value BRO requires (`details.missing`,
+ *   and `details.warnings` of what was read).
  */
-export type GLDData = { dataType: "GLD"; meta: ParseMeta<"GLD">; alias?: string } & Produced<
-  typeof GLD_PRODUCER
->;
-
-// ===========================================================================
-// GMW (Grondwatermonitoringput / Groundwater Monitoring Well, dsgmw/1.1)
-// ===========================================================================
+export type BROParseErrorCode =
+  | "MALFORMED_XML"
+  | "MISSING_NAMESPACE"
+  | "UNKNOWN_BRO_TYPE"
+  | "WRONG_BRO_TYPE"
+  | "INCOMPATIBLE_VERSION"
+  | "MISSING_ROOT"
+  | "NOT_THE_REGISTRATION_OBJECT"
+  | "MISSING_REQUIRED_FIELD";
 
 /**
- * Complete GMW (groundwater monitoring well) data.
- *
- * The registration object carries well-level metadata plus one or more
- * monitoring tubes. Inferred from `GMW_PRODUCER`; `meta` (parse
- * metadata) and the optional user-set `alias` are the only fields not produced
- * from the XML.
- */
-export type GMWData = { dataType: "GMW"; meta: ParseMeta<"GMW">; alias?: string } & Produced<
-  typeof GMW_PRODUCER
->;
-
-/**
- * Parse error with context
+ * A document the library refuses: what is wrong with it is in `code`. Other
+ * errors are not about the document but about how the library was called (a
+ * `select` mask with a field the type does not have) or the library itself (an
+ * XPath its engine cannot evaluate); they are plain `Error`s.
  */
 export class BROParseError extends Error {
-  public readonly code: string;
+  public readonly code: BROParseErrorCode;
   public readonly details: Record<string, unknown>;
 
-  constructor(message: string, details: { code: string; [key: string]: unknown }) {
+  constructor(message: string, details: { code: BROParseErrorCode; [key: string]: unknown }) {
     super(message);
     this.name = "BROParseError";
     this.code = details.code;

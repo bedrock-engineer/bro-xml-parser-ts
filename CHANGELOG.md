@@ -10,6 +10,132 @@ While the major version is `0`, breaking changes are released as minor versions.
 
 ### Changed
 
+- **Every type is read from bedrock-parsers' object schemas.** bedrock-parsers
+  generates them from BRO's XSDs, and its Python parser gives the same output
+  for every test document; the library no longer walks the XSDs. The types are
+  interfaces generated from the schemas, `CPTObject`, `GMWObject`, `BHRGTObject`,
+  `BHRGObject` and `GLDObject`, with the ones inside them under `CPT`, `GMW`,
+  `BHRGT`, `BHRG` and `GLD`. BHR-G is read with its newest schema, release 3.2.0.
+  Breaking:
+  - Names follow BRO: the measurements are `conePenetrationTest.cptResult` and
+    each dissipation test's `disResult`, with rows `ConePenetrationTestResultRecord`
+    and `DissipationTestResultRecord` (were `measurements`, `CPTMeasurement` and
+    `DissipationMeasurement`). `phenomenonTime` and `resultTime` are
+    `{ timePosition }`. New: `registrationObject` (`CPT_O`, `GMW_PO`, …), and every
+    other element BRO defines.
+  - A number whose unit BRO fixes is a plain number in that unit, not
+    `{ value, uom }`; another unit warns and gives `null`.
+  - CPT rows stay in the order of the document; they were sorted by penetration
+    length.
+  - ETRS89 and WGS84 locations are given as `x` longitude, `y` latitude, like RD
+    (`x` easting).
+  - A field is only `| null` where BRO allows it to be missing, and a file
+    without a required value is refused with a `BROParseError` naming the fields.
+    A partial date can be `{ voidReason }`.
+  - Warnings say where in the document they are, and also list text that the
+    schema does not read.
+  - BHR-GT's laboratory analysis has BRO's structure and names, not the earlier
+    hand-written ones: `determinationResult` is an array (BRO allows two, and the
+    second was dropped); the particle size fractions are under
+    `basicParticleSizeDistribution` and its standard and detailed distributions;
+    a direct shear test is one object per interval; and `determinationStep`,
+    `consolidationStep`, `skemptonB_Coefficient` and
+    `volumetricMassDensitySolidsDetermination` are BRO's names. A determination
+    that was not performed is `null`, not left out. The hand-written
+    `bore-types` and analysis types are removed; use the `BHRGT` interfaces. The
+    hand-written BHR-G types (`BHRGLayer`, `MunsellColour`, …) are removed too;
+    use the `BHRG` interfaces.
+  - A GLD observation has the structure of WaterML 2.0 as BRO profiles it,
+    instead of the earlier flat summary: the time series is `result.point`, each
+    point `{ time, value: { value, uom }, metadata }`, and the observation type,
+    status and process details are BRO's named parameters under `metadata` and
+    `procedure`. `GLDObservation` and `GLDObservationPoint` are removed.
+  - The columns of BHR-GT's CSV blocks are those of the records BRO publishes,
+    which each block links. Some earlier names were wrong, not only different:
+    the triaxial load stage called its last two columns `porePressure` and
+    `volumeChange`, where BRO's `ShearStressAtSpecificLoad` record has
+    `volumetricChange` and `poreWaterPressureDifference`.
+- **`parseEntry(adapter, CPT_SCHEMA, xml, { select })` parses one type with only
+  its schema,** so a bundler leaves the other types' schemas out: with CPT and
+  BHR-GT only, the Workers bundle is about 63 kB gzipped instead of 72 kB. The
+  schemas ship with only what the reader reads.
+- **The supported versions come from the object schemas.** Each schema names the
+  namespace of its documents, and `SUPPORTED_VERSIONS` gives it with the XSD
+  release, `{ namespace, release }`. A document of another minor version of the
+  same major is still read with a warning; one whose namespace has only a major
+  (`.../dsbhrg/3`) is read without one. `DataType` is removed; use `BROFileType`.
+- **Nothing is logged.** A warning about the schema version was written to the
+  console as well as to `meta.warnings`; now it is only in `meta.warnings`, like
+  every other warning.
+- **An XPath the engine cannot evaluate is an error.** The adapters logged it and
+  returned nothing, so a failure looked like a missing element. Now they throw
+  `XPath evaluation failed: … (query: …)`. A query that matches nothing still
+  returns nothing.
+- **The soil colours moved to their own entry point,**
+  `@bedrock-engineer/bro-xml-parser/colors`.
+- **Every `parse*` method takes `select`, to read only some fields.** On a 5 MB BHR-GT with laboratory analysis, reading a viewer's fields
+  takes a quarter of the time of reading the whole. The mask
+  has the shape of the type and is type-checked; the result has the selected
+  fields only. Fields that are not selected are not read.
+
+- **Parse functions instead of `BROParser`:** `parse(xml)` and `parseCPT`,
+  `parseBHRGT`, `parseBHRG`, `parseGMW` and `parseGLD`, each `(xml, { select }?)`.
+  No adapter is passed: each entry point binds them to its own, and the export
+  conditions pick the entry as before (`workerd`, `deno`, `node` → xmldom;
+  `browser` → the native DOM), so the same import works on every runtime.
+  `/browser` and `/xmldom` choose one yourself. Each function is its own export,
+  so a bundler keeps only the object schemas of those you import (`parseCPT`
+  alone is 8 kB gzipped in a browser). Removed: `BROParser`, `getAdapter`,
+  `XMLAdapter`, `parseEntry` and the `*_SCHEMA` exports (`SCHEMAS` keeps them).
+- **One XML adapter for Node.js, Cloudflare Workers and Deno**, on
+  `@xmldom/xmldom` and `xpath`: install those two on every runtime but the
+  browser. The bare package name resolves to it there (the `node`, `workerd` and
+  `deno` export conditions), and `/xmldom` names it. The `/node` and `/workers`
+  entry points are removed, and so is fontoxpath, which made the largest test
+  document 8% faster to parse and the Node install 81 kB larger. The Workers entry
+  did not load in plain Node ESM (`xpath` has no named ESM exports); this one does.
+- **`dataType` is `broType`, and `BROFileType` is `BROType`,** the glossary's
+  name for a kind of BRO entry, as in bedrock-parsers' parser and tables. The
+  error codes follow: `WRONG_DOCUMENT_TYPE` is `WRONG_BRO_TYPE` and
+  `UNKNOWN_DATA_TYPE` is `UNKNOWN_BRO_TYPE`. An object schema's `type` is
+  `broType`.
+- **A document of another BRO type gives the same error whichever way it is
+  parsed:** `WRONG_BRO_TYPE`, `Not a CPT document: its namespace is …`. Through
+  `parseEntry` it was `UNSUPPORTED_SCHEMA`, and through `BROParser` the message
+  named the other type; `UNSUPPORTED_SCHEMA` is removed. `parser.parse` on a
+  document without a namespace gives `MISSING_NAMESPACE`, like the `parse*`
+  methods, and `UNKNOWN_BRO_TYPE` names the namespace it does not know.
+- **`parseEntry` takes a string or a parsed `Document`,** and is the one way an
+  entry is read: `BROParser` calls it too. Nothing is cached between calls.
+- **Text that is not well-formed XML is a `BROParseError` with code
+  `MALFORMED_XML`**, with the line and column where the parser gives them; the
+  adapters threw a plain `Error`. Every refused document is now a
+  `BROParseError`, and `code` is typed as `BROParseErrorCode`, the union of the
+  codes. A plain `Error` is about the call or the library, not the document: a
+  `select` mask with a field the type lacks, or an XPath the engine cannot
+  evaluate.
+- **`Location` is with the other value types** (`Coded`, `Measure`); it is
+  exported from the same entry points as before.
+
+### Removed
+
+- **`meta.dataType`.** It repeated the top-level `dataType`, which is the one
+  that narrows `BROData`. `ParseMeta` takes no type parameter.
+- **`QualityRegime`.** No parsed field had that type: `qualityRegime` is a
+  `string`.
+- **`alias` on the parsed types.** The parser never set it; an app that labels
+  what it parsed can add the field to its own type.
+
+- **`parseCustom`, `parseSelection`, `project`, `presets` and `producers`.** Use
+  `select` to read only some fields, and plain TypeScript over the result to name
+  or flatten them. `CPT_PRODUCER` and the other producer exports are removed too.
+- **`BRO_NAMESPACES`, `KNOWN_BRO_PREFIXES`, the `Namespaces` type and the
+  `namespaces` argument of `new BROParser`.** Each object schema names the
+  namespaces its XPaths use, and they are matched to what a document declares.
+- **The XSD walk** (`codegen:schema`, `check:xsd-coverage`) and the IR spike:
+  bedrock-parsers generates the object schemas, and `sync:object-schemas` copies
+  them in.
+
 - **`CPTMeasurement` and `DissipationMeasurement` are derived from their column
   lists instead of written by hand.** Their types now match what the parser
   returns. Every `CPTMeasurement` column is optional and `number | null`, so

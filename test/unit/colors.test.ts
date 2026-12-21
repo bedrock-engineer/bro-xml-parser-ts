@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Coded } from '@/core/producer';
+import type { Coded } from '@/object-schema/values';
 import { getSoilColor } from '@/colors';
 
 const coded = (code: string): Coded => ({ code, codeSpace: 'urn:bro:bhrgt:Colour' });
