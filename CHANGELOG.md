@@ -78,6 +78,9 @@ While the major version is `0`, breaking changes are released as minor versions.
   has the shape of the type and is type-checked; the result has the selected
   fields only. Fields that are not selected are not read.
 
+- **`CPT_UNITS`, `GMW_UNITS`, `BHRGT_UNITS`, `BHRG_UNITS` and `GLD_UNITS`** give
+  the unit BRO fixes for each number, in the shape of the data, so an app can
+  label and export the numbers that the parser gives without a unit.
 - **Parse functions instead of `BROParser`:** `parse(xml)` and `parseCPT`,
   `parseBHRGT`, `parseBHRG`, `parseGMW` and `parseGLD`, each `(xml, { select }?)`.
   No adapter is passed: each entry point binds them to its own, and the export

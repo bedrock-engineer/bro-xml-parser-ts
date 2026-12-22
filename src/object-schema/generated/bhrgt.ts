@@ -3237,6 +3237,239 @@ export const BHRGT_SCHEMA: ObjectSchema<"BHR-GT", BHRGTObject> = {
   },
 };
 
+/**
+ * The unit BRO fixes for each number of a BHRGT, in the shape of BHRGTObject: an
+ * object's fields by name, an array's items in place of the array, and a CSV
+ * block's columns by name. Only numbers whose unit BRO fixes are in it, which the
+ * parser gives as plain numbers in that unit (a `Measure` carries its own).
+ */
+export const BHRGT_UNITS = {
+  deliveredVerticalPosition: { offset: "m", waterDepth: "m" },
+  boring: {
+    finalDepthPreparation: "m",
+    finalDepthExcavation: "m",
+    finalDepthBoring: "m",
+    finalDepthTemporaryCasing: "m",
+    groundwaterLevel: "m",
+    finalDepthSampling: "m",
+    excavatedLayer: { upperBoundary: "m", lowerBoundary: "m" },
+    boredInterval: { beginDepth: "m", endDepth: "m", boredDiameter: "mm" },
+    boringVelocity: { elapsedTime: "s", depth: "m" },
+    sampledInterval: {
+      beginDepth: "m",
+      endDepth: "m",
+      sampler: {
+        sampleContainerDiameter: "mm",
+        sampleContainerLength: "m",
+        cuttingShoeInsideDiameter: "mm",
+        taperAngle: "deg",
+        cuttingShoeOutsideDiameter: "mm",
+      },
+      coreRecovery: { totalCoreRecovery: "%", solidCoreRecovery: "%", rockQualityDesignation: "%" },
+    },
+    contaminatedInterval: { beginDepth: "m", endDepth: "m" },
+    completedInterval: { beginDepth: "m", endDepth: "m", diameterPermanentCasing: "mm" },
+  },
+  fluidMudLayer: { thickness: "m" },
+  boreholeSampleDescription: {
+    descriptiveBoreholeLog: {
+      meanHighestGroundwaterLevel: "m",
+      meanLowestGroundwaterLevel: "m",
+      layer: { upperBoundary: "m", lowerBoundary: "m" },
+      notDescribedInterval: { beginDepth: "m", endDepth: "m" },
+      postSedimentaryDiscontinuity: { beginDepth: "m", endDepth: "m", spacing: "mm" },
+    },
+  },
+  boreholeSampleAnalysis: {
+    investigatedInterval: {
+      beginDepth: "m",
+      endDepth: "m",
+      settlementCharacteristicsDetermination: {
+        ringDiameter: "mm",
+        temperature: "Cel",
+        saturationStageAtCompression: {
+          backPressure: "kPa",
+          specimenHeightAfterwards: "mm",
+          maximumStressDifference: "kPa",
+          maximumStrain: "%",
+        },
+        determinationStep: {
+          strainPoint24hours: "%",
+          verticalStress: "kPa",
+          deformationRate: "mm/h",
+          heightChangeDuringSettlement: { elapsedTime: "s", verticalStrain: "%" },
+          stressChangeDuringSettlement: {
+            elapsedTime: "s",
+            verticalStrain: "%",
+            excessPoreWaterPressure: "kPa",
+            verticalEffectiveStress: "kPa",
+            horizontalEffectiveStress: "kPa",
+          },
+        },
+      },
+      maximumUndrainedShearStrengthDetermination: {
+        maximumUndrainedShearStrength: "kPa",
+        lowestMaximumUndrainedShearStrength: "kPa",
+        highestMaximumUndrainedShearStrength: "kPa",
+      },
+      particleSizeDistributionDetermination: {
+        equivalentMass: "g/cm3",
+        basicParticleSizeDistribution: {
+          fractionSmaller63um: "%",
+          fractionLarger63um: "%",
+          standardDistributionFractionSmaller63um: {
+            fraction0to2um: "%",
+            fraction2to32um: "%",
+            fraction32to50um: "%",
+            fraction50to63um: "%",
+          },
+          detailedDistributionFractionSmaller63um: {
+            fraction0to2um: "%",
+            fraction2to4um: "%",
+            fraction4to8um: "%",
+            fraction8to16um: "%",
+            fraction16to32um: "%",
+            fraction32to50um: "%",
+            fraction50to63um: "%",
+          },
+          standardDistributionFractionLarger63um: {
+            fraction63to90um: "%",
+            fraction90to125um: "%",
+            fraction125to180um: "%",
+            fraction180to250um: "%",
+            fraction250to355um: "%",
+            fraction355to500um: "%",
+            fraction500to710um: "%",
+            fraction710to1000um: "%",
+            fraction1000to1400um: "%",
+            fraction1400umto2mm: "%",
+            fraction2to4mm: "%",
+            fraction4to8mm: "%",
+            fraction8to16mm: "%",
+            fraction16to31_5mm: "%",
+            fraction31_5to63mm: "%",
+            fractionLarger63mm: "%",
+          },
+          detailedDistributionFractionLarger63um: {
+            fraction63to90um: "%",
+            fraction63to75um: "%",
+            fraction75to90um: "%",
+            fraction90to125um: "%",
+            fraction90to106um: "%",
+            fraction106to125um: "%",
+            fraction125to180um: "%",
+            fraction125to150um: "%",
+            fraction150to180um: "%",
+            fraction180to250um: "%",
+            fraction180to212um: "%",
+            fraction212to250um: "%",
+            fraction250to355um: "%",
+            fraction355to500um: "%",
+            fraction500to710um: "%",
+            fraction710to1000um: "%",
+            fraction1000to1400um: "%",
+            fraction1400umto2mm: "%",
+            fraction2to4mm: "%",
+            fraction4to8mm: "%",
+            fraction4to5_6mm: "%",
+            fraction5_6to8mm: "%",
+            fraction8to16mm: "%",
+            fraction8to11_2mm: "%",
+            fraction11_2to16mm: "%",
+            fraction16to31_5mm: "%",
+            fraction16to20mm: "%",
+            fraction20to31_5mm: "%",
+            fraction31_5to63mm: "%",
+            fractionLarger63mm: "%",
+          },
+        },
+      },
+      waterContentDetermination: { determinationResult: { waterContent: "%" } },
+      organicMatterContentDetermination: { organicMatterContent: "%" },
+      carbonateContentDetermination: { carbonateContent: "%" },
+      volumetricMassDensityDetermination: { volumetricMassDensity: "g/cm3" },
+      volumetricMassDensitySolidsDetermination: { volumetricMassDensitySolids: "g/cm3" },
+      shearStressChangeDuringLoadingDetermination: {
+        beginDiameter: "mm",
+        beginHeight: "mm",
+        membraneCorrection: { thickness: "mm" },
+        madeSpecimenForLoading: {
+          waterContent: "%",
+          volumetricMassDensity: "g/cm3",
+          dryVolumetricMassDensity: "g/cm3",
+        },
+        saturationStageAtLoading: {
+          backPressure: "kPa",
+          effectivePressure: "kPa",
+          skemptonB_Coefficient: "1",
+          verticalStrain: "%",
+          stressDifference: "kPa",
+        },
+        consolidationStageAtLoading: {
+          verticalConsolidationStress: "kPa",
+          horizontalConsolidationStress: "kPa",
+          verticalStrain: "%",
+          lateralEarthPressureCoefficient: "1",
+          volumeChangeDuringConsolidation: {
+            elapsedTime: "s",
+            volumetricChange: "%",
+            verticalStress: "kPa",
+            horizontalStress: "kPa",
+          },
+        },
+        loadStage: {
+          deformationRate: "mm/h",
+          shearStressChangeDuringLoading: {
+            elapsedTime: "s",
+            verticalStrain: "%",
+            verticalStress: "kPa",
+            shearStress: "kPa",
+            volumetricChange: "%",
+            poreWaterPressureDifference: "kPa",
+          },
+        },
+      },
+      shearStressChangeDuringHorizontalDeformationDetermination: {
+        beginDiameter: "mm",
+        beginHeight: "mm",
+        madeSpecimenForHorizontalDeformation: { waterContent: "%", volumetricMassDensity: "g/cm3" },
+        consolidationStageAtHorizontalDeformation: {
+          consolidationStep: {
+            verticalStress: "kPa",
+            heightChangeDuringConsolidation: { elapsedTime: "s", verticalStrain: "%" },
+          },
+        },
+        shearStage: {
+          deformationRate: "mm/h",
+          shearStressChangeDuringHorizontalDeformation: {
+            elapsedTime: "s",
+            shearStrain: "%",
+            shearStress: "kPa",
+            verticalStress: "kPa",
+          },
+        },
+      },
+      consistencyLimitsDetermination: {
+        fractionLarger500um: "%",
+        liquidLimit: "%",
+        plasticLimit: "%",
+        plasticityIndex: "%",
+        plasticityAtSpecificWaterContent: { waterContent: "%", penetrationDepth: "mm" },
+      },
+      saturatedPermeabilityDetermination: {
+        temperature: "Cel",
+        maximumGradient: "cm/cm",
+        waterContentAfterwards: "%",
+        saturatedPermeabilityAtSpecificDensity: {
+          dryVolumetricMassDensity: "g/cm3",
+          saturatedPermeability: "m/s",
+        },
+        saturatedPermeabilityAtSpecificLoad: { load: "kPa", saturatedPermeability: "m/s" },
+      },
+    },
+  },
+} as const;
+
 /** A BHRGT entry, as a BRO-XML file holds it. */
 export interface BHRGTObject {
   /** The name of the element in the BRO-XML file that held the BRO entry. */

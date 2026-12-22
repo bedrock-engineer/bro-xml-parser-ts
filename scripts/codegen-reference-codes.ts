@@ -351,55 +351,53 @@ async function main() {
   const includedDomains = allDomains.filter((d) => d.uri && isIncludedDomain(d.uri));
   console.log(`Filtered to ${includedDomains.length} relevant domains\n`);
 
-  // Ensure output directory exists
-  if (!fs.existsSync(OUTPUT_DIR)) {
-    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  }
-
-  // Clear existing generated files. Keep the hand-written `describe.ts` and the
-  // regenerated `index.ts` / `codes-by-domain.ts`.
-  const KEEP = new Set(["index.ts", "describe.ts", "codes-by-domain.ts"]);
-  const existingFiles = fs.readdirSync(OUTPUT_DIR);
-  for (const file of existingFiles) {
-    if (file.endsWith(".ts") && !KEEP.has(file)) {
-      fs.unlinkSync(path.join(OUTPUT_DIR, file));
-    }
-  }
-
-  const generated: Array<{ uri: string; fileName: string; codeCount: number }> = [];
+  // Fetch and render every table before touching the output directory: an error
+  // anywhere stops the run with the existing tables intact, instead of leaving
+  // the domain out (and its table deleted) while the rest are written.
+  const generated: Array<{ uri: string; fileName: string; content: string }> = [];
   let totalCodes = 0;
 
   for (const domain of includedDomains) {
     process.stdout.write(`  Fetching ${domain.uri}...`);
 
-    try {
-      const response = await fetchDomainCodes(domain.uri);
+    const response = await fetchDomainCodes(domain.uri);
 
-      if (!response) {
-        console.log(" (empty)");
-        continue;
-      }
-
-      const codes = selectVersionCodes(response, domain.uri);
-
-      if (codes.length === 0) {
-        console.log(" (no codes)");
-        continue;
-      }
-
-      const fileName = urnToFileName(domain.uri);
-      const filePath = path.join(OUTPUT_DIR, fileName);
-      const content = generateFile(domain.uri, codes);
-
-      fs.writeFileSync(filePath, content, "utf-8");
-
-      generated.push({ uri: domain.uri, fileName, codeCount: codes.length });
-      totalCodes += codes.length;
-
-      console.log(` ${codes.length} codes`);
-    } catch (error) {
-      console.log(` ERROR: ${error}`);
+    if (!response) {
+      console.log(" (empty)");
+      continue;
     }
+
+    const codes = selectVersionCodes(response, domain.uri);
+
+    if (codes.length === 0) {
+      console.log(" (no codes)");
+      continue;
+    }
+
+    generated.push({
+      uri: domain.uri,
+      fileName: urnToFileName(domain.uri),
+      content: generateFile(domain.uri, codes),
+    });
+    totalCodes += codes.length;
+
+    console.log(` ${codes.length} codes`);
+  }
+
+  if (!fs.existsSync(OUTPUT_DIR)) {
+    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  }
+
+  // Replace the generated tables. Keep the hand-written `describe.ts` and the
+  // regenerated `index.ts` / `codes-by-domain.ts`.
+  const KEEP = new Set(["index.ts", "describe.ts", "codes-by-domain.ts"]);
+  for (const file of fs.readdirSync(OUTPUT_DIR)) {
+    if (file.endsWith(".ts") && !KEEP.has(file)) {
+      fs.unlinkSync(path.join(OUTPUT_DIR, file));
+    }
+  }
+  for (const { fileName, content } of generated) {
+    fs.writeFileSync(path.join(OUTPUT_DIR, fileName), content, "utf-8");
   }
 
   // Generate the domain index (CODES_BY_DOMAIN) + the barrel.

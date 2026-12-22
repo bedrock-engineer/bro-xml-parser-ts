@@ -7,7 +7,8 @@
  *   - the object schema, with only what the reader reads, as an `ObjectSchema`:
  *     with the BRO type it is for, and the namespace of its dispatch documents;
  *   - an interface for each object in it, named after its XSD type, with BRO's own
- *     definition of each field as its doc comment.
+ *     definition of each field as its doc comment;
+ *   - the unit BRO fixes for each number, in the shape of the data (`<TYPE>_UNITS`).
  *
  * A field is `| null` exactly when the schema allows `null`.
  *
@@ -98,6 +99,40 @@ function forReading(node: Schema, defs: Record<string, Schema>, used: Set<string
     else out[k] = v;
   }
   return out;
+}
+
+/** A tree of units, in the shape of the data: a unit per number, a tree per object. */
+type Units = { [field: string]: string | Units };
+
+/**
+ * The unit BRO fixes for each number under `node`, in the shape of the data: an
+ * object's fields by name, an array's items in its place, and a CSV block's
+ * columns by name. Fields without a number of a fixed unit are left out, and so
+ * is a node with none of them (undefined).
+ */
+function units(node: Schema, defs: Record<string, Schema>): string | Units | undefined {
+  if (node["bedrock:decoder"]) {
+    const ref = String((node["items"] as Schema)["$ref"]).replace("#/$defs/", "");
+    return fields((defs[ref]?.["properties"] ?? {}) as Record<string, Schema>, defs);
+  }
+  if (node["bedrock:decode"]) {
+    const unit = node["bedrock:unit"];
+    return typeof unit === "string" ? unit : undefined;
+  }
+  if (node["items"]) return units(node["items"] as Schema, defs);
+  return fields((node["properties"] ?? {}) as Record<string, Schema>, defs);
+}
+
+function fields(props: Record<string, Schema>, defs: Record<string, Schema>): Units | undefined {
+  const out: Units = {};
+  for (const [name, child] of Object.entries(props)) {
+    const unit =
+      child["bedrock:unit"] && !child["bedrock:decode"]
+        ? String(child["bedrock:unit"])
+        : units(child, defs);
+    if (unit !== undefined) out[name] = unit;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /**
@@ -294,6 +329,14 @@ export const ${PREFIX}_SCHEMA: ObjectSchema<${JSON.stringify(broType)}, ${rootNa
       node: shipped,
     },
   )};
+
+/**
+ * The unit BRO fixes for each number of a ${PREFIX}, in the shape of ${rootName}: an
+ * object's fields by name, an array's items in place of the array, and a CSV
+ * block's columns by name. Only numbers whose unit BRO fixes are in it, which the
+ * parser gives as plain numbers in that unit (a \`Measure\` carries its own).
+ */
+export const ${PREFIX}_UNITS = ${JSON.stringify(units(root, defs) ?? {})} as const;
 
 ${declarations.join("\n\n")}
 `;

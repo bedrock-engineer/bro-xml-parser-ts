@@ -71,6 +71,24 @@ after the XSD type: `CPTObject`, `GMWObject`, `BHRGTObject`, `BHRGObject` and
 BRO's own. A field is `| null` only when BRO allows it to be missing; a file
 without a value BRO requires is refused with a `BROParseError` that names it.
 
+### Units
+
+A number whose unit BRO fixes is a plain number in that unit, and `CPT_UNITS`,
+`GMW_UNITS`, `BHRGT_UNITS`, `BHRG_UNITS` and `GLD_UNITS` give that unit, in the shape
+of the data: an object's fields by name, an array's items in place of the array, a
+CSV block's columns by name.
+
+```typescript
+import { parseCPT, CPT_UNITS } from "@bedrock-engineer/bro-xml-parser";
+
+const cone = parseCPT(xmlText).conePenetrometerSurvey.conePenetrometer;
+cone.coneDiameter; // 35.7
+CPT_UNITS.conePenetrometerSurvey.conePenetrometer.coneDiameter; // "mm"
+```
+
+A number whose unit BRO does not fix is a `Measure`, `{ value, uom }`, with the unit
+the file gives.
+
 ### Coded values
 
 Fields that carry a BRO code (quality class, soil name, method, …) parse to a

@@ -728,6 +728,42 @@ export const GMW_SCHEMA: ObjectSchema<"GMW", GMWObject> = {
   },
 };
 
+/**
+ * The unit BRO fixes for each number of a GMW, in the shape of GMWObject: an
+ * object's fields by name, an array's items in place of the array, and a CSV
+ * block's columns by name. Only numbers whose unit BRO fixes are in it, which the
+ * parser gives as plain numbers in that unit (a `Measure` carries its own).
+ */
+export const GMW_UNITS = {
+  deliveredVerticalPosition: { offset: "m", groundLevelPosition: "m" },
+  wellHistory: {
+    intermediateEvent: {
+      eventData: {
+        tubeData: {
+          tubeTopDiameter: "mm",
+          tubeTopPosition: "m",
+          screenTopPosition: "m",
+          screenBottomPosition: "m",
+          plainTubePartLength: "m",
+          insertedPartLength: "m",
+          insertedPartDiameter: "mm",
+        },
+        electrodeData: { electrodePosition: "m" },
+        wellData: { groundLevelPosition: "m" },
+      },
+    },
+  },
+  monitoringTube: {
+    tubeTopDiameter: "mm",
+    tubeTopPosition: "m",
+    screen: { screenLength: "m", screenTopPosition: "m", screenBottomPosition: "m" },
+    plainTubePart: { plainTubePartLength: "m" },
+    sedimentSump: { sedimentSumpLength: "m" },
+    insertedPart: { insertedPartLength: "m", insertedPartDiameter: "mm" },
+    geoOhmCable: { electrode: { electrodePosition: "m" } },
+  },
+} as const;
+
 /** A GMW entry, as a BRO-XML file holds it. */
 export interface GMWObject {
   /** The name of the element in the BRO-XML file that held the BRO entry. */

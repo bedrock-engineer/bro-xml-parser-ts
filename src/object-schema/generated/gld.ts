@@ -469,6 +469,14 @@ export const GLD_SCHEMA: ObjectSchema<"GLD", GLDObject> = {
   },
 };
 
+/**
+ * The unit BRO fixes for each number of a GLD, in the shape of GLDObject: an
+ * object's fields by name, an array's items in place of the array, and a CSV
+ * block's columns by name. Only numbers whose unit BRO fixes are in it, which the
+ * parser gives as plain numbers in that unit (a `Measure` carries its own).
+ */
+export const GLD_UNITS = {} as const;
+
 /** A GLD entry, as a BRO-XML file holds it. */
 export interface GLDObject {
   /** The name of the element in the BRO-XML file that held the BRO entry. */

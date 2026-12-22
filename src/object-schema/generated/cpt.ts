@@ -1191,6 +1191,91 @@ export const CPT_SCHEMA: ObjectSchema<"CPT", CPTObject> = {
   },
 };
 
+/**
+ * The unit BRO fixes for each number of a CPT, in the shape of CPTObject: an
+ * object's fields by name, an array's items in place of the array, and a CSV
+ * block's columns by name. Only numbers whose unit BRO fixes are in it, which the
+ * parser gives as plain numbers in that unit (a `Measure` carries its own).
+ */
+export const CPT_UNITS = {
+  deliveredVerticalPosition: { offset: "m", waterDepth: "m" },
+  additionalInvestigation: {
+    groundwaterLevel: "m",
+    removedLayer: { upperBoundary: "m", lowerBoundary: "m" },
+  },
+  conePenetrometerSurvey: {
+    sensorAzimuth: "deg",
+    trajectory: { predrilledDepth: "m", finalDepth: "m" },
+    conePenetrometer: {
+      coneSurfaceArea: "mm2",
+      coneDiameter: "mm",
+      coneSurfaceQuotient: "1",
+      coneToFrictionSleeveDistance: "mm",
+      frictionSleeveSurfaceArea: "mm2",
+      frictionSleeveSurfaceQuotient: "1",
+      zeroLoadMeasurement: {
+        coneResistanceBefore: "MPa",
+        coneResistanceAfter: "MPa",
+        electricalConductivityBefore: "S/m",
+        electricalConductivityAfter: "S/m",
+        inclinationEWBefore: "deg",
+        inclinationEWAfter: "deg",
+        inclinationNSBefore: "deg",
+        inclinationNSAfter: "deg",
+        inclinationResultantBefore: "deg",
+        inclinationResultantAfter: "deg",
+        localFrictionBefore: "MPa",
+        localFrictionAfter: "MPa",
+        porePressureU1Before: "MPa",
+        porePressureU1After: "MPa",
+        porePressureU2Before: "MPa",
+        porePressureU2After: "MPa",
+        porePressureU3Before: "MPa",
+        porePressureU3After: "MPa",
+      },
+    },
+    conePenetrationTest: {
+      cptResult: {
+        penetrationLength: "m",
+        depth: "m",
+        elapsedTime: "s",
+        coneResistance: "MPa",
+        correctedConeResistance: "MPa",
+        netConeResistance: "MPa",
+        magneticFieldStrengthX: "nT",
+        magneticFieldStrengthY: "nT",
+        magneticFieldStrengthZ: "nT",
+        magneticFieldStrengthTotal: "nT",
+        electricalConductivity: "S/m",
+        inclinationEW: "deg",
+        inclinationNS: "deg",
+        inclinationX: "deg",
+        inclinationY: "deg",
+        inclinationResultant: "deg",
+        magneticInclination: "deg",
+        magneticDeclination: "deg",
+        localFriction: "MPa",
+        poreRatio: "1",
+        temperature: "degC",
+        porePressureU1: "MPa",
+        porePressureU2: "MPa",
+        porePressureU3: "MPa",
+        frictionRatio: "%",
+      },
+    },
+    dissipationTest: {
+      disResult: {
+        elapsedTime: "s",
+        coneResistance: "MPa",
+        porePressureU1: "MPa",
+        porePressureU2: "MPa",
+        porePressureU3: "MPa",
+      },
+      penetrationLength: "m",
+    },
+  },
+} as const;
+
 /** A CPT entry, as a BRO-XML file holds it. */
 export interface CPTObject {
   /** The name of the element in the BRO-XML file that held the BRO entry. */
