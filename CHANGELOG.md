@@ -55,15 +55,11 @@ While the major version is `0`, breaking changes are released as minor versions.
     the triaxial load stage called its last two columns `porePressure` and
     `volumeChange`, where BRO's `ShearStressAtSpecificLoad` record has
     `volumetricChange` and `poreWaterPressureDifference`.
-- **`parseEntry(adapter, CPT_SCHEMA, xml, { select })` parses one type with only
-  its schema,** so a bundler leaves the other types' schemas out: with CPT and
-  BHR-GT only, the Workers bundle is about 63 kB gzipped instead of 72 kB. The
-  schemas ship with only what the reader reads.
 - **The supported versions come from the object schemas.** Each schema names the
   namespace of its documents, and `SUPPORTED_VERSIONS` gives it with the XSD
   release, `{ namespace, release }`. A document of another minor version of the
   same major is still read with a warning; one whose namespace has only a major
-  (`.../dsbhrg/3`) is read without one. `DataType` is removed; use `BROFileType`.
+  (`.../dsbhrg/3`) is read without one. `DataType` is removed; use `BROType`.
 - **Nothing is logged.** A warning about the schema version was written to the
   console as well as to `meta.warnings`; now it is only in `meta.warnings`, like
   every other warning.
@@ -73,11 +69,11 @@ While the major version is `0`, breaking changes are released as minor versions.
   returns nothing.
 - **The soil colours moved to their own entry point,**
   `@bedrock-engineer/bro-xml-parser/colors`.
-- **Every `parse*` method takes `select`, to read only some fields.** On a 5 MB BHR-GT with laboratory analysis, reading a viewer's fields
-  takes a quarter of the time of reading the whole. The mask
-  has the shape of the type and is type-checked; the result has the selected
-  fields only. Fields that are not selected are not read.
-
+- **Every parse function takes `select`, to read only some fields.** On a 5 MB
+  BHR-GT with laboratory analysis, reading a viewer's fields takes a quarter of
+  the time of reading the whole. The mask has the shape of the type and is
+  type-checked; the result has the selected fields only. Fields that are not
+  selected are not read.
 - **`CPT_UNITS`, `GMW_UNITS`, `BHRGT_UNITS`, `BHRG_UNITS` and `GLD_UNITS`** give
   the unit BRO fixes for each number, in the shape of the data, so an app can
   label and export the numbers that the parser gives without a unit.
@@ -88,8 +84,9 @@ While the major version is `0`, breaking changes are released as minor versions.
   `browser` → the native DOM), so the same import works on every runtime.
   `/browser` and `/xmldom` choose one yourself. Each function is its own export,
   so a bundler keeps only the object schemas of those you import (`parseCPT`
-  alone is 8 kB gzipped in a browser). Removed: `BROParser`, `getAdapter`,
-  `XMLAdapter`, `parseEntry` and the `*_SCHEMA` exports (`SCHEMAS` keeps them).
+  alone is 8 kB gzipped in a browser), and the schemas ship with only what the
+  reader reads. `SCHEMAS` gives the object schemas. Removed: `BROParser`,
+  `getAdapter` and `XMLAdapter`.
 - **One XML adapter for Node.js, Cloudflare Workers and Deno**, on
   `@xmldom/xmldom` and `xpath`: install those two on every runtime but the
   browser. The bare package name resolves to it there (the `node`, `workerd` and
@@ -102,14 +99,11 @@ While the major version is `0`, breaking changes are released as minor versions.
   error codes follow: `WRONG_DOCUMENT_TYPE` is `WRONG_BRO_TYPE` and
   `UNKNOWN_DATA_TYPE` is `UNKNOWN_BRO_TYPE`. An object schema's `type` is
   `broType`.
-- **A document of another BRO type gives the same error whichever way it is
-  parsed:** `WRONG_BRO_TYPE`, `Not a CPT document: its namespace is …`. Through
-  `parseEntry` it was `UNSUPPORTED_SCHEMA`, and through `BROParser` the message
-  named the other type; `UNSUPPORTED_SCHEMA` is removed. `parser.parse` on a
-  document without a namespace gives `MISSING_NAMESPACE`, like the `parse*`
-  methods, and `UNKNOWN_BRO_TYPE` names the namespace it does not know.
-- **`parseEntry` takes a string or a parsed `Document`,** and is the one way an
-  entry is read: `BROParser` calls it too. Nothing is cached between calls.
+- **A document of another BRO type is `WRONG_BRO_TYPE`,** `Not a CPT document:
+  its namespace is …`; `BROParser` named the other type. `UNSUPPORTED_SCHEMA` is
+  removed. `parse` on a document without a namespace gives `MISSING_NAMESPACE`,
+  like the type's own parse functions, and `UNKNOWN_BRO_TYPE` names the namespace
+  it does not know. Nothing is cached between calls.
 - **Text that is not well-formed XML is a `BROParseError` with code
   `MALFORMED_XML`**, with the line and column where the parser gives them; the
   adapters threw a plain `Error`. Every refused document is now a
