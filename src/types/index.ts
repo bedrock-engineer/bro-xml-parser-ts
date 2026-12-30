@@ -97,7 +97,7 @@ interface DataByType {
  *
  * Discriminated on the top-level `broType` field:
  * ```typescript
- * const data = parser.parse(xmlText);
+ * const data = parse(xmlText);
  * if (data.broType === 'CPT') {
  *   // data is narrowed to CPTData
  * }

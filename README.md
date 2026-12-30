@@ -82,12 +82,13 @@ CSV block's columns by name.
 import { parseCPT, CPT_UNITS } from "@bedrock-engineer/bro-xml-parser";
 
 const cone = parseCPT(xmlText).conePenetrometerSurvey.conePenetrometer;
-cone.coneDiameter; // 35.7
+cone.coneDiameter; // 44
 CPT_UNITS.conePenetrometerSurvey.conePenetrometer.coneDiameter; // "mm"
 ```
 
-A number whose unit BRO does not fix is a `Measure`, `{ value, uom }`, with the unit
-the file gives.
+A number in another unit than the one BRO fixes gives a warning and `null`, so a
+number is never in another unit than its field says. A number whose unit BRO does
+not fix is a `Measure`, `{ value, uom }`, with the unit the file gives.
 
 ### Coded values
 
@@ -101,20 +102,6 @@ cpt.conePenetrometerSurvey.qualityClass;
 
 Keeping the `codeSpace` from the instance is what lets [`describe`](#reference-codes)
 resolve the human-readable text without ever guessing the domain.
-
-### Numbers with a unit
-
-BRO fixes the unit of most quantities (depths, lengths, diameters, …). Those
-parse to a plain number in that unit, which the doc comment of the field names.
-A value in another unit gives a warning and `null`, so a number is never in
-another unit than its field says:
-
-```typescript
-cpt.conePenetrometerSurvey.trajectory.finalDepth; // 25.5 (m)
-```
-
-Where BRO lets the document choose the unit, the field is a `Measure`,
-`{ value, uom }`.
 
 ### Warnings
 
@@ -173,7 +160,7 @@ The colours BRO uses for soil names are in their own entry point,
 | `parseGLD(xml)`                   | `GLDData`   | Parse GLD file             |
 | Each `parse*` method with `(xml, { select })` | the selected fields | Parse only some fields |
 
-See [`src/types/index.ts`](./src/types/index.ts) for full type definitions.
+The full API reference is at [bedrock.engineer/docs/bro-xml-parser](https://bedrock.engineer/docs/bro-xml-parser/getting-started/).
 
 ## Supported Schemas
 
@@ -181,7 +168,11 @@ See [`src/types/index.ts`](./src/types/index.ts) for full type definitions.
 | ------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CPT    | `dscpt/1.1`    | [BRO CPT docs](https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/bodem-grondonderzoek/geotechnisch-sondeeronderzoek-cpt/)                      |
 | BHR-GT | `dsbhr-gt/2.1` | [BRO BHR-GT docs](https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/bodem-grondonderzoek/booronderzoek-bhr/geotechnisch-booronderzoek-bhr-gt/) |
-| BHR-G  | `dsbhrg/3.1`   | [BRO BHR-G docs](https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/bodem-grondonderzoek/booronderzoek-bhr/geologisch-booronderzoek-bhr/)       |
+| BHR-G  | `dsbhrg/3` (3.2.0) | [BRO BHR-G docs](https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/bodem-grondonderzoek/booronderzoek-bhr/geologisch-booronderzoek-bhr/)       |
+| GMW    | `dsgmw/1.1`    | [BRO GMW docs](https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/grondwatermonitoring/grondwatermonitoringput-gmw/) |
+| GLD    | `dsgld/1.0`    | [BRO GLD docs](https://basisregistratieondergrond.nl/inhoud-bro/registratieobjecten/grondwatermonitoring/grondwaterstandonderzoek-gld/) |
+
+`SUPPORTED_VERSIONS` gives the namespace and XSD release of each at runtime.
 
 ## Reference Codes
 
@@ -196,11 +187,13 @@ import { describe } from "@bedrock-engineer/bro-xml-parser/reference-codes";
 
 const bore = parseBHRGT(xmlText);
 
-bore.data.forEach((layer) => {
-  const description = describe(layer.geotechnicalSoilName); // domain-correct by construction
-  console.log(`${layer.upperBoundary}–${layer.lowerBoundary}m: ${description}`);
-  // e.g. "0–2m: Grove minerale grond, waarvan de grove fractie uit zand bestaat..."
-});
+for (const log of bore.boreholeSampleDescription?.descriptiveBoreholeLog ?? []) {
+  for (const layer of log.layer) {
+    const description = describe(layer.soil?.geotechnicalSoilName);
+    console.log(`${layer.upperBoundary}–${layer.lowerBoundary}m: ${description}`);
+    // e.g. "0–0.1m: Fijne minerale grond die zich gedraagt als klei, ..."
+  }
+}
 ```
 
 Because a `Coded` carries its own `codeSpace`, `describe` never has to guess which

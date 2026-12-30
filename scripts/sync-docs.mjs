@@ -70,8 +70,10 @@ function* walkMarkdown(dir) {
 }
 
 // Matches Markdown links to a relative `.md` file (skips absolute, external and
-// pure-anchor links). Captures any trailing `#anchor`/`?query` as a suffix.
-const relativeMdLink = /\]\((?!\/|https?:|#)([^)#?]+?\.md)([^)]*)\)/gi;
+// pure-anchor links). Captures any trailing `#anchor`/`?query` as a suffix. The
+// path is matched greedily so a name containing `.md`, such as `CPT.MD_Metadata.md`,
+// is not cut short at it.
+const relativeMdLink = /\]\((?!\/|https?:|#)([^)#?]+\.md)((?:[#?][^)]*)?)\)/gi;
 
 let rewritten = 0;
 for (const file of walkMarkdown(target)) {
